@@ -32,9 +32,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"></noscript>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <!-- v123d: xlsx / exceljs / Google NON sono più nell'<head>: si caricano in background DOPO l'avvio (o al primo uso). Prima l'app aspettava che finissero di scaricare (window.onload) e con la rete lenta restava nera. -->
     <style>
         * {
             margin: 0;
@@ -241,6 +239,34 @@
         html[data-theme="light"] .hdr-save.saved { color: var(--on-accent); }
         .hdr-save.err { color: var(--ac-red); background: rgba(var(--ac-red-rgb), 0.10); border-color: rgba(var(--ac-red-rgb), 0.50); }
         .desktop-view-active .hdr-btn { display: none; }
+        /* v124: un solo pulsante «Drive» (nuvola) al posto dei due Salva/Carica — le due nuvolette in su/in giù si scambiavano («carica» in italiano è anche «manda su»). Lo stato (spento · collegato · salvo · salvato · errore) lo prende da #syncBtn, che resta nascosto. */
+        .hdr-save, .hdr-load { display: none !important; }
+        .hdr-drv { background: rgba(var(--veil-rgb), 0.06); border: 1px solid rgba(var(--veil-rgb), 0.22); color: var(--text-soft); }
+        .hdr-drv.on { background: rgba(var(--success-rgb), 0.16); border-color: rgba(var(--success-rgb), 0.55); color: var(--success); }
+        .hdr-drv.saving { color: var(--warning); background: rgba(var(--warning-rgb), 0.12); border-color: rgba(var(--warning-rgb), 0.5); }
+        .hdr-drv.saved { background: var(--success); border-color: var(--success); color: var(--ink); }
+        html[data-theme="light"] .hdr-drv.saved { color: var(--on-accent); }
+        .hdr-drv.err { color: var(--ac-red); background: rgba(var(--ac-red-rgb), 0.10); border-color: rgba(var(--ac-red-rgb), 0.5); }
+        .hdr-drv.saving .hb-ico { animation: drvPulse 1s ease-in-out infinite; }
+        @keyframes drvPulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+        @media (prefers-reduced-motion: reduce) { .hdr-drv.saving .hb-ico { animation: none; } }
+        .drv-ov { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: flex-end; justify-content: center; background: rgba(var(--shade-rgb), .6); font-family: 'Outfit', sans-serif; }
+        .drv-ov *, .drv-ov *::before, .drv-ov *::after { box-sizing: border-box; }
+        .drv-sh { width: 100%; max-width: 560px; padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); background: var(--surface-1); color: var(--text); border-top: 3px solid var(--accent); border-radius: 20px 20px 0 0; box-shadow: 0 -12px 40px rgba(var(--shade-rgb), .5); }
+        .drv-hd { display: flex; align-items: center; gap: 10px; }
+        .drv-hd h3 { margin: 0; flex: 1; font-size: 19px; font-weight: 800; color: var(--text); }
+        .drv-x { flex: none; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text-soft); cursor: pointer; }
+        .drv-st { display: flex; align-items: center; gap: 8px; margin: 2px 0 4px; font-size: 13px; font-weight: 600; color: var(--text-soft); }
+        .drv-st i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #e0574a; }
+        .drv-st.on i { background: var(--success); }
+        .drv-o { width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 14px; text-align: left; border-radius: 14px; border: 1.5px solid; font-family: inherit; cursor: pointer; color: var(--text); -webkit-tap-highlight-color: transparent; }
+        .drv-o:active { transform: scale(.985); }
+        .drv-o i { flex: none; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--veil-rgb), .08); }
+        .drv-o b { display: block; font-size: 16.5px; font-weight: 800; color: var(--text); }
+        .drv-o small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text-soft); }
+        .drv-o.s { border-color: rgba(var(--success-rgb), .6); background: rgba(var(--success-rgb), .12); } .drv-o.s i { color: var(--success); }
+        .drv-o.l { border-color: rgba(var(--ac-cyan-rgb), .55); background: rgba(var(--ac-cyan-rgb), .10); } .drv-o.l i { color: var(--ac-cyan); }
+        .drv-o:focus-visible, .drv-x:focus-visible { outline: 3px solid rgba(var(--accent-rgb), .5); outline-offset: 2px; }
         /* Telefono: solo icone (cerchi come il pulsante sole/luna), così il titolo non perde spazio.
            nuvola in su, verde = Salva · nuvola in giù, azzurra = Carica. Con la scritta l'header diventerebbe più alto. */
         @media (max-width: 600px) {
@@ -273,6 +299,12 @@
             font-family: inherit; font-size: 13px; font-weight: 700;
         }
         #themeMenu .tm-seg svg { width: 16px; height: 16px; flex-shrink: 0; }
+        /* v123e: blocco «App» in fondo al menu Aspetto: versione + «Aggiorna app» (solo telefono; sul PC c'è già ⋯ → Aggiorna app) */
+        #themeMenu .tm-upd { border-top: 1px solid rgba(var(--veil-rgb), 0.12); padding-top: 12px; }
+        #themeMenu .tm-ver { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 9px; }
+        #themeMenu .tm-updb { width: 100%; flex: none; }
+        #themeMenu .tm-hint { font-size: 11px; font-weight: 600; color: var(--text-dim); margin-top: 7px; line-height: 1.3; }
+        body.desktop-view-active #themeMenu .tm-upd { display: none; }
         #themeMenu .tm-seg:hover { background: rgba(var(--veil-rgb), 0.10); }
         #themeMenu .tm-seg.on { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
         /* v98: luminosità e contrasto */
@@ -1993,8 +2025,8 @@
             .arc-p2 b { font-size:21px; margin-right:4px; }
             .arc-tb { margin:12px 12px 12px; border-radius:18px; }
             .arc-ctl { padding:10px 12px; gap:8px; }
-            .arc-seg { max-width:100%; overflow-x:auto; }
-            .arc-seg button { padding:8px 12px; font-size:13.5px; }
+            .arc-seg { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:3px; }
+            .arc-seg button { padding:9px 4px; font-size:13.5px; text-align:center; }
             .arc-nav { flex:1; min-width:0; }
             .arc-nl { font-size:15px; }
             .arc-flt { padding:10px 12px 12px; gap:10px; }
@@ -2462,6 +2494,227 @@
             .nw-tg.ok:hover { background:var(--nw-ok-bg); border-color:var(--nw-ok-bd); color:var(--nw-ok-ink); }
             .nw-tg.nw-st.ok:hover { background:transparent; border-color:transparent; color:var(--text-soft); }
         }
+
+        /* ═══ v124 — «Nuovi viaggi» PC: griglia tratta × giorno (+ «Da definire») e tabella dei viaggi aggiunti. Colori: blu petrolio (confermato) e ambra (da confermare), chiaro e scuro ═══ */
+        .nwr-ov { --q-head:#24425a; --q-head2:#1d3548; --q-hink:#dbe7ef; --q-ok:#3b78b3; --q-okx:#fff; --q-wn:#e8b542; --q-wnx:#2b1d03; --q-row:var(--surface-2); --q-line:var(--border); --q-grp:rgba(74,143,212,.16); --q-grpx:#a9cdee;
+                  --q-tot:rgba(74,143,212,.12); --q-hov:rgba(255,255,255,.06); --q-no:#566474; --q-nox:#8a99a8; --q-wnrow:rgba(232,181,66,.14); --q-wnbar:#e8b542; --q-u:rgba(232,181,66,.07); }
+        html[data-theme="light"] .nwr-ov { --q-head:#33566e; --q-head2:#2b4a60; --q-hink:#e4edf3; --q-ok:#33566e; --q-okx:#fff; --q-wn:#f0b93f; --q-wnx:#2b1d03; --q-row:#fff; --q-line:#d3dce3; --q-grp:#dfe8ee; --q-grpx:#33566e;
+                  --q-tot:#e3eaf0; --q-hov:#e6eff5; --q-no:#b5c1ca; --q-nox:#93a2ad; --q-wnrow:#fdf0cc; --q-wnbar:#e4a93a; --q-u:#fbf5e4; }
+        @media (min-width:1000px) {
+            .nwr-ov .nwr-head { background:var(--q-head); border-bottom:0; }
+            .nwr-ov .nwr-head h2 { color:#fff; }
+            .nwr-ov .nwr-head p { color:rgba(255,255,255,.82); }
+            .nwr-ov .nwr-head .nwr-seg { background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.35); }
+            .nwr-ov .nwr-head .nwr-seg button { color:#e8f0f5; }
+            .nwr-ov .nwr-head .nwr-seg button.on { background:#4f9a9a; border-color:#4f9a9a; color:#fff; }
+            .nwr-ov .nwr-head .nwr-ib { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.35); color:#fff; }
+            .nwr-ov .nw-fix { max-height:48vh; overflow:auto; scrollbar-width:thin; }
+            .nwr-ov #nwrBody { overflow-x:auto; }
+            .nwr-ov #nwrPs { display:none; }
+            .q-g { --q-cols:minmax(220px,2.5fr) repeat(5,minmax(60px,.9fr)) minmax(72px,.9fr) 76px; min-width:640px; font-family:'Outfit',sans-serif; color:var(--text); margin:2px 0 0; }
+            .q-h, .q-r, .q-f { display:grid; grid-template-columns:var(--q-cols); }
+            .q-h { position:sticky; top:0; z-index:3; background:var(--q-head2); color:var(--q-hink); border-radius:10px 10px 0 0; align-items:center; font-weight:800; font-size:12.5px; letter-spacing:.05em; text-transform:uppercase; }
+            .q-h > div { padding:7px 6px; text-align:center; border-left:1px solid rgba(255,255,255,.14); line-height:1.15; }
+            .q-h > div:first-child { text-align:left; border-left:0; padding-left:14px; }
+            .q-h b { font-size:15px; font-weight:900; margin-left:3px; }
+            .q-h small { display:block; font-size:11px; font-weight:700; letter-spacing:0; text-transform:none; opacity:.82; }
+            .q-h .u { border-left:1px dashed rgba(255,255,255,.4); }
+            .q-gh { display:flex; align-items:center; gap:10px; min-height:36px; padding:4px 10px; background:var(--q-grp); border:1px solid var(--q-line); border-top:0; }
+            .q-gh .tb-chip { min-width:78px; text-align:center; }
+            .q-gh > span { font-size:13px; font-weight:800; color:var(--q-grpx); }
+            .q-gh > button { margin-left:auto; height:28px; padding:0 11px; display:inline-flex; align-items:center; gap:4px; border-radius:14px; border:1.5px solid var(--q-grpx); background:var(--surface-1); color:var(--q-grpx); font-size:12.5px; font-weight:800; }
+            .q-gh > button:hover { background:var(--q-hov); }
+            .q-r { position:relative; align-items:stretch; min-height:52px; background:var(--q-row); border:1px solid var(--q-line); border-top:0; box-shadow:inset 5px 0 0 var(--nc); }
+            .q-r.flash { animation:plFlash 1.3s ease; }
+            .q-t { display:flex; align-items:center; min-width:0; padding:5px 8px 5px 18px; }
+            .q-tt { min-width:0; }
+            .q-rt { font-size:15.5px; font-weight:800; line-height:1.2; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+            .q-rt .emp { font-size:13.5px; font-weight:600; color:var(--text-soft); }
+            .q-sb { font-size:12px; font-weight:600; color:var(--text-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+            .q-cw { position:relative; display:flex; min-width:0; border-left:1px solid var(--q-line); }
+            .q-cw.u { border-left-style:dashed; border-left-color:var(--q-wnbar); background:var(--q-u); }
+            .q-c { flex:1; min-width:0; min-height:50px; display:flex; align-items:center; justify-content:center; gap:4px; padding:5px 3px; border:0; background:transparent; cursor:pointer; color:var(--text); }
+            .q-c:hover { background:var(--q-hov); }
+            .q-c:focus-visible, .q-m:focus-visible, .q-tg:focus-visible, .q-lr:focus-visible, .q-la:focus-visible, .q-lcv:focus-visible, .q-gh > button:focus-visible, .q-fl button:focus-visible { outline:3px solid rgba(var(--accent-rgb), .55); outline-offset:-2px; }
+            .q-b { display:inline-flex; align-items:center; justify-content:center; gap:4px; height:32px; min-width:42px; padding:0 8px; border-radius:8px; font-size:15.5px; font-weight:900; }
+            .q-b.ok { background:var(--q-ok); color:var(--q-okx); }
+            .q-b.wn { background:var(--q-wn); color:var(--q-wnx); }
+            .q-b.no { min-width:42px; border:2px dashed var(--q-no); color:var(--q-nox); font-weight:600; background:transparent; }
+            .q-m { position:absolute; top:2px; right:3px; width:18px; height:18px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:50%; border:1.5px solid var(--q-nox); background:var(--surface-1); color:var(--text-soft); }
+            .q-m::before { content:''; position:absolute; inset:-6px; }
+            .q-m:hover { color:var(--text); border-color:var(--text-soft); }
+            .q-x { display:flex !important; align-items:center; justify-content:center; gap:3px; padding:0 4px; border-left:1px solid var(--q-line); position:static !important; }
+            .q-x .pl-tb { width:32px; height:32px; border-radius:8px; }
+            .q-r .pl-xr { grid-column:1 / -1; display:none; }
+            .q-r.xo .pl-xr { display:block; margin:0; padding:14px 16px 16px; border-top:1px dashed var(--q-line); background:var(--q-grp); box-shadow:none; }
+            .q-f { background:var(--q-tot); border:1px solid var(--q-line); border-top:2px solid var(--q-head); border-radius:0 0 10px 10px; font-weight:800; font-size:13px; color:var(--q-grpx); }
+            .q-f > div { padding:6px 4px; text-align:center; line-height:1.2; }
+            .q-f > div:first-child { text-align:left; padding-left:14px; text-transform:uppercase; letter-spacing:.05em; align-self:center; }
+            .q-f small { display:block; font-size:11.5px; font-weight:700; color:var(--text-soft); }
+            .q-g .pl-hint { padding:8px 4px 4px; font-size:12.5px; }
+            .q-wrap { min-width:760px; font-family:'Outfit',sans-serif; }
+            .q-sec { display:flex; align-items:center; gap:10px; padding:14px 2px 8px; }
+            .q-sec b { font-size:14px; letter-spacing:.07em; text-transform:uppercase; color:var(--q-grpx); }
+            .q-sec .n { width:24px; height:24px; flex:none; border-radius:50%; background:var(--accent); color:var(--on-accent); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; }
+            .q-fl { display:flex; gap:6px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+            .q-fl button { height:30px; padding:0 12px; border-radius:15px; border:1.5px solid var(--q-no); background:var(--surface-1); color:var(--q-grpx); font-weight:800; font-size:13px; }
+            .q-fl button.on { background:var(--q-head); border-color:var(--q-head); color:#fff; }
+            .q-t3 { display:grid; grid-template-columns:128px 92px minmax(0,1fr) minmax(0,1fr) minmax(70px,.7fr) 156px 76px; align-items:center; min-height:46px; background:var(--q-row); border:1px solid var(--q-line); border-top:0; }
+            .q-t3.h { background:var(--q-head2); color:var(--q-hink); border:0; border-radius:10px 10px 0 0; min-height:34px; font-weight:800; font-size:12.5px; letter-spacing:.05em; text-transform:uppercase; position:sticky; top:0; z-index:2; }
+            .q-t3 > div { padding:4px 8px; min-width:0; }
+            .q-t3.ok { box-shadow:inset 6px 0 0 var(--q-ok); }
+            .q-t3.wn { background:var(--q-wnrow); box-shadow:inset 6px 0 0 var(--q-wnbar); }
+            .q-t3.nw-new { animation:qNew 3.2s ease-out; }
+            @keyframes qNew { 0%, 35% { outline:3px solid var(--q-ok); outline-offset:-3px; } 100% { outline:3px solid transparent; outline-offset:-3px; } }
+            .q-t3 .d { padding-left:16px; font-weight:900; font-size:14px; letter-spacing:.03em; text-transform:uppercase; color:var(--text); }
+            .q-t3.u .d { font-size:12.5px; line-height:1.15; }
+            .q-t3 .c .tb-chip { display:block; min-width:0; max-width:100%; text-align:center; overflow:hidden; text-overflow:ellipsis; }
+            .q-t3 .pt { font-size:14.5px; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+            .q-t3 .pt small { font-size:12.5px; font-weight:600; color:var(--text-soft); margin-left:6px; }
+            .q-t3 .pp { font-size:13.5px; font-weight:600; color:var(--text-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+            .q-tg { width:100%; height:32px; padding:0 8px; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:8px; font-family:inherit; font-size:13px; font-weight:800; white-space:nowrap; cursor:pointer; }
+            .q-tg span { display:inline !important; }
+            .q-tg.ok { background:var(--q-ok); color:var(--q-okx); }
+            .q-tg.wn { background:var(--q-wn); color:var(--q-wnx); }
+            .q-tg.st { cursor:default; }
+            .q-t3 .a { display:flex; gap:4px; justify-content:flex-end; }
+            /* elenco di sinistra */
+            .nwr-ov .pl-rl { gap:2px; }
+            .q-lg { display:flex; flex-direction:column; gap:4px; padding-bottom:8px; }
+            .q-lh { display:flex; align-items:center; gap:8px; padding:6px 2px 2px; }
+            .q-lhn { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; }
+            .q-lh .tb-chip { min-width:74px; text-align:center; }
+            .q-lhn small { font-size:12px; font-weight:700; color:var(--text-soft); white-space:nowrap; }
+            .q-lcv { flex:none; width:30px; height:30px; padding:0; display:flex; align-items:center; justify-content:center; border:0; border-radius:8px; background:transparent; color:var(--text-soft); }
+            .q-lcv:hover { background:var(--q-hov); }
+            .q-lcv .nwr-ic { transition:transform .15s; } .q-lcv.c .nwr-ic { transform:rotate(-90deg); }
+            .q-la { margin-left:auto; height:30px; padding:0 12px; display:inline-flex; align-items:center; gap:5px; border:0; border-radius:15px; background:var(--q-head); color:#fff; font-weight:800; font-size:13px; white-space:nowrap; }
+            .q-la:hover { filter:brightness(1.12); }
+            .q-ld { margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:800; color:var(--text-soft); }
+            .q-lr { width:100%; display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:10px; background:var(--q-row); border:1.5px solid var(--q-line); border-left:5px solid var(--nc); text-align:left; color:var(--text); font-family:inherit; cursor:pointer; }
+            .q-lr:hover { border-color:var(--nc); }
+            .q-lr.in { background:var(--q-grp); border-color:var(--q-ok); border-left-color:var(--nc); }
+            .q-lr .tx { flex:1; min-width:0; }
+            .q-lr .tx b { display:block; font-size:14.5px; font-weight:800; line-height:1.2; overflow-wrap:anywhere; }
+            .q-lr .tx small { display:block; font-size:12px; font-weight:600; color:var(--text-soft); }
+            .q-lr em { flex:none; font-style:normal; font-size:12px; font-weight:800; color:var(--text-dim); }
+            .q-lr .pl { flex:none; width:30px; height:30px; border-radius:50%; border:1.5px solid var(--q-nox); display:flex; align-items:center; justify-content:center; color:var(--text-soft); }
+            .q-lr.in .pl { background:var(--q-ok); border-color:var(--q-ok); color:var(--q-okx); }
+        }
+        @media (min-width:1000px) and (max-width:1279px) {
+            .q-sb { display:none; }
+            .q-g { --q-cols:minmax(150px,1.8fr) repeat(5,minmax(50px,.9fr)) minmax(60px,.9fr) 68px; min-width:560px; }
+            .q-b { min-width:36px; padding:0 6px; }
+        }
+        /* ═══ v125 — «Nuovi viaggi»: ogni giorno ha il suo colore (griglia, tabella, caselle del telefono), l'elenco a sinistra e il telefono hanno colori e pallini come le schede dell'app.
+           Tutto passa da variabili: segue tema chiaro/scuro e i tre toni scuri (nessun grigio fisso) ═══ */
+        .nwr-ov { --dy1:#5B96F5; --dy2:#22C593; --dy3:#A07CF5; --dy4:#F2B33D; --dy5:#F0609F;
+                  --dk1:#0b1a33; --dk2:#06241a; --dk3:#1a0d3a; --dk4:#2b1d03; --dk5:#3a0a1f;
+                  --q-cp:60%; --q-ci:#fff; --q-lp:85%; --q-li:#fff; --q-ring:rgba(255,255,255,.12);
+                  --q-base:var(--surface-1); --q-lb:var(--surface-1); --q-c1:26%; --q-c2:10%; --q-r1:20%; --q-i1:30%; --q-i2:12%; --q-gh:18%; --q-ppm:28%; --q-ppb:transparent;
+                  --q-wnbg:rgba(232,181,66,.16); --q-wnink:#f3cf7a; --q-wnbd:#e8b542; --q-xbd:#566474;
+                  --q-sh:0 10px 20px -14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05); }
+        html[data-theme="light"] .nwr-ov { --dy1:#2F6FD0; --dy2:#0C9468; --dy3:#7C4FD6; --dy4:#E8A317; --dy5:#D6397F;
+                  --dk1:#fff; --dk2:#fff; --dk3:#fff; --dk4:#2b1d03; --dk5:#fff;
+                  --q-cp:72%; --q-ci:#14202b; --q-lp:72%; --q-li:#14202b; --q-ring:rgba(255,255,255,.7);
+                  --q-lb:#fff; --q-c1:17%; --q-c2:6%; --q-r1:0%; --q-i1:10%; --q-i2:10%; --q-gh:14%; --q-ppm:22%; --q-ppb:#fff;
+                  --q-wnbg:#fff3d1; --q-wnink:#8a5200; --q-wnbd:#e4a93a;
+                  --q-sh:0 8px 18px -12px rgba(30,50,70,.4); }
+        /* pallini e codici colorati (palette di fornitori e clienti) */
+        .q-dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px; background:var(--xc,#8a99a8); box-shadow:0 0 0 2px var(--q-ring); }
+        .nwr-ov .q-nm { display:inline-block; max-width:100%; }
+        .nwr-ov u.q-xc { text-decoration:none; font-weight:800; color:color-mix(in srgb, var(--xc,#8a99a8) var(--q-cp), var(--q-ci)); }
+        .nwr-ov .q-ar { color:var(--text-dim); font-weight:700; margin:0 2px; }
+        .nwr-ov .q-pp { display:inline-block; padding:0 8px; border-radius:9px; background:color-mix(in srgb, var(--nc) var(--q-ppm), var(--q-ppb)); color:var(--text); font-weight:700; font-size:11.5px; }
+        .nwr-ov .q-mt { display:inline-block; font-weight:600; color:var(--text-soft); }
+
+        /* PC — griglia: il giorno ha il suo colore in intestazione, nelle caselle e nel totale */
+        .nwr-ov .q-h > div:nth-child(2), .nwr-ov .q-r > .q-cw:nth-child(2), .nwr-ov .q-f > div:nth-child(2) { --dc:var(--dy1); --dk:var(--dk1); }
+        .nwr-ov .q-h > div:nth-child(3), .nwr-ov .q-r > .q-cw:nth-child(3), .nwr-ov .q-f > div:nth-child(3) { --dc:var(--dy2); --dk:var(--dk2); }
+        .nwr-ov .q-h > div:nth-child(4), .nwr-ov .q-r > .q-cw:nth-child(4), .nwr-ov .q-f > div:nth-child(4) { --dc:var(--dy3); --dk:var(--dk3); }
+        .nwr-ov .q-h > div:nth-child(5), .nwr-ov .q-r > .q-cw:nth-child(5), .nwr-ov .q-f > div:nth-child(5) { --dc:var(--dy4); --dk:var(--dk4); }
+        .nwr-ov .q-h > div:nth-child(6), .nwr-ov .q-r > .q-cw:nth-child(6), .nwr-ov .q-f > div:nth-child(6) { --dc:var(--dy5); --dk:var(--dk5); }
+        .nwr-ov .q-h > div:nth-child(n+2):nth-child(-n+6) { box-shadow:inset 0 -5px 0 var(--dc); background:rgba(255,255,255,.07); }
+        .nwr-ov .q-r > .q-cw:nth-child(n+2):nth-child(-n+6) { background:color-mix(in srgb, var(--dc) 8%, transparent); }
+        .nwr-ov .q-r > .q-cw:nth-child(n+2):nth-child(-n+6):hover { background:color-mix(in srgb, var(--dc) 16%, transparent); }
+        .nwr-ov .q-r > .q-cw:nth-child(n+2):nth-child(-n+6) .q-b.ok { background:var(--dc); color:var(--dk); box-shadow:0 2px 6px color-mix(in srgb, var(--dc) 45%, transparent); }
+        .nwr-ov .q-r > .q-cw:nth-child(n+2):nth-child(-n+6) .q-b.wn { background:var(--q-wnbg); color:var(--q-wnink); box-shadow:inset 0 0 0 2px var(--q-wnbd); }
+        .nwr-ov .q-f > div:nth-child(n+2):nth-child(-n+6) { color:color-mix(in srgb, var(--dc) var(--q-lp), var(--q-li)); font-size:14px; }
+
+        /* PC — tabella dei viaggi aggiunti: barra a sinistra e pastiglia con il colore del giorno */
+        .nwr-ov .q-t3.q-y1 { --dc:var(--dy1); --dk:var(--dk1); }
+        .nwr-ov .q-t3.q-y2 { --dc:var(--dy2); --dk:var(--dk2); }
+        .nwr-ov .q-t3.q-y3 { --dc:var(--dy3); --dk:var(--dk3); }
+        .nwr-ov .q-t3.q-y4 { --dc:var(--dy4); --dk:var(--dk4); }
+        .nwr-ov .q-t3.q-y5 { --dc:var(--dy5); --dk:var(--dk5); }
+        .nwr-ov .q-t3.q-yu { --dc:var(--q-wnbd); --dk:#2b1d03; }
+        .nwr-ov .q-t3.q-yx { --dc:#64748b; --dk:#fff; }
+        .nwr-ov .q-t3:not(.h) { box-shadow:inset 6px 0 0 var(--dc, var(--q-ok)); }
+        .nwr-ov .q-t3:not(.h) .d { padding-left:10px; padding-right:4px; }
+        .nwr-ov .q-dchip { display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 10px; border-radius:14px; background:var(--dc); color:var(--dk); font-weight:900; font-size:13px; letter-spacing:.03em; white-space:nowrap; }
+        .nwr-ov .q-dchip b { font-size:15px; }
+        .nwr-ov .q-t3.q-yu .q-dchip { font-size:12px; padding:0 9px; }
+
+        /* PC — elenco di sinistra: intestazione del trasportatore tinta, righe con il suo colore */
+        .nwr-ov .q-lg, .nwr-ov .q-lr { flex:none; }
+        .nwr-ov .q-lg .q-lh { background:color-mix(in srgb, var(--gc, var(--q-ok)) var(--q-gh), transparent); border-radius:12px; padding:7px 8px; border-left:5px solid var(--gc, var(--q-ok)); }
+        .nwr-ov .q-lg .q-lr { background:linear-gradient(100deg, color-mix(in srgb, var(--nc) var(--q-r1), var(--q-lb)) 0%, var(--q-lb) 70%); }
+        .nwr-ov .q-lg .q-lr.in { background:linear-gradient(100deg, color-mix(in srgb, var(--nc) var(--q-i1), var(--q-lb)) 0%, color-mix(in srgb, var(--nc) var(--q-i2), var(--q-lb)) 80%); border-color:color-mix(in srgb, var(--nc) 55%, transparent); }
+
+        /* TELEFONO — sfondo e schede come nella schermata «Rapida»; ogni giorno ha il suo colore */
+        @media (max-width:999px) {
+            .nwr-ov .pl-cell:nth-child(1) { --dc:var(--dy1); --dk:var(--dk1); }
+            .nwr-ov .pl-cell:nth-child(2) { --dc:var(--dy2); --dk:var(--dk2); }
+            .nwr-ov .pl-cell:nth-child(3) { --dc:var(--dy3); --dk:var(--dk3); }
+            .nwr-ov .pl-cell:nth-child(4) { --dc:var(--dy4); --dk:var(--dk4); }
+            .nwr-ov .pl-cell:nth-child(5) { --dc:var(--dy5); --dk:var(--dk5); }
+            .nwr-ov .pl-oc .nwr-tk { --dc:#64748b; }
+            .nwr-ov .pl-oc .nwr-tk.q-y1 { --dc:var(--dy1); } .nwr-ov .pl-oc .nwr-tk.q-y2 { --dc:var(--dy2); } .nwr-ov .pl-oc .nwr-tk.q-y3 { --dc:var(--dy3); }
+            .nwr-ov .pl-oc .nwr-tk.q-y4 { --dc:var(--dy4); } .nwr-ov .pl-oc .nwr-tk.q-y5 { --dc:var(--dy5); }
+            .nwr-ov .pl-c { border-color:color-mix(in srgb, var(--dc) 55%, transparent); background:color-mix(in srgb, var(--dc) 8%, transparent); }
+            .nwr-ov .pl-c .dl { color:color-mix(in srgb, var(--dc) var(--q-lp), var(--q-li)); }
+            .nwr-ov .pl-c .pl-cc svg { color:color-mix(in srgb, var(--dc) var(--q-lp), var(--q-li)); }
+            .nwr-ov .pl-c.ok, .nwr-ov .pl-c.mx { color:var(--dk); }
+            .nwr-ov .pl-c.ok .pl-cc svg, .nwr-ov .pl-c.mx .pl-cc svg { color:var(--dk); }
+            .nwr-ov .pl-c.wn .pl-cc svg { color:var(--q-wnink); }
+            .nwr-ov .pl-c.ok { background:var(--dc); border:2px solid var(--dc); box-shadow:0 3px 10px color-mix(in srgb, var(--dc) 35%, transparent); }
+            .nwr-ov .pl-c.ok .dl, .nwr-ov .pl-c.mx .dl { color:var(--dk); opacity:.85; }
+            .nwr-ov .pl-c.wn { background:var(--q-wnbg); border:2px solid var(--q-wnbd); color:var(--q-wnink); }
+            .nwr-ov .pl-c.mx { background:var(--dc); border:2px solid var(--q-wnbd); }
+            .nwr-ov .pl-m { background:var(--q-xbd); color:#fff; border-color:var(--q-base); width:22px; height:22px; top:-10px; right:-7px; }
+            .nwr-ov .pl-c .dl { font-size:10.5px; letter-spacing:.01em; }
+            .nwr-ov .pl-oc .nwr-tk { border-radius:15px; font-size:13px; background:color-mix(in srgb, var(--dc) 20%, transparent); color:color-mix(in srgb, var(--dc) var(--q-lp), var(--q-li)); border:1.5px solid color-mix(in srgb, var(--dc) 55%, transparent); }
+            .nwr-ov .pl-oc .nwr-tk button { min-height:30px; padding:0 10px; font-size:13px; }
+            .nwr-ov .pl-oc .nwr-tk.wn { background:var(--q-wnbg); color:var(--q-wnink); border-color:var(--q-wnbd); }
+            .nwr-ov .pl-ln:not(.xo) .pl-oc.q-allg, .nwr-ov .pl-ln:not(.xo) .nwr-tk.q-gr { display:none; }
+            .nwr-ov .nwr-card { background:var(--bg); }
+            .nwr-ov .pl-bar, .nwr-ov .nwr-foot, .nwr-ov .nwr-foot2 { background:var(--bg); }
+            .nwr-ov .pl-ln, .nwr-ov .pl-r:not(.new) { background:linear-gradient(100deg, color-mix(in srgb, var(--nc) var(--q-c1), var(--q-base)) 0%, color-mix(in srgb, var(--nc) var(--q-c2), var(--q-base)) 58%, var(--q-base) 100%); border:1.5px solid color-mix(in srgb, var(--nc) 30%, transparent); border-left:6px solid var(--nc); box-shadow:var(--q-sh); }
+            .nwr-ov .pl-r.on:not(.new) { border-color:var(--q-ok); border-left-color:var(--nc); }
+            .nwr-ov .pl-seg button.on { background:var(--q-ok); color:var(--q-okx); }
+            .nwr-ov .pl-seg.w button.on { background:var(--q-wn); color:var(--q-wnx); }
+            .nwr-ov .pl-add { background:rgba(var(--accent-rgb), .12); }
+            /* la tratta: più compatta, con pallini e codici colorati */
+            .nwr-ov .pl-ln { gap:6px; padding:8px 8px 9px 10px; }
+            .nwr-ov .pl-info { gap:2px; }
+            .nwr-ov .pl-info .rt { margin-top:5px; font-size:15px; line-height:1.25; }
+            .nwr-ov .pl-r1 { padding-right:84px; }
+            .nwr-ov .pl-cn { margin-left:10px; align-self:center; font-size:12.5px; font-weight:700; color:var(--text-soft); }
+            .nwr-ov .pl-info .pr { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; font-size:12px; }
+            .nwr-ov .pl-info .pr .q-pp { font-size:12px; padding:1px 9px; }
+            .nwr-ov .pl-c { min-height:46px; border-radius:10px; }
+            .nwr-ov .pl-tb { width:34px; height:34px; }
+            .nwr-ov .pl-tools { top:3px; right:4px; }
+            .nwr-ov .pl-days { gap:5px; }
+            /* il selettore delle tratte */
+            .nwr-ov .pl-r:not(.new) { border-radius:14px; padding:10px 12px; align-items:flex-start; gap:10px; }
+            .nwr-ov .pl-r:not(.new) .tx { display:flex; flex-direction:column; gap:4px; }
+            .nwr-ov .pl-r:not(.new) .tx .l1 { font-size:15.5px; font-weight:700; color:var(--text); line-height:1.25; }
+            .nwr-ov .pl-r:not(.new) .tx .l1 i.a { font-style:normal; color:var(--text-dim); padding:0 5px; }
+            .nwr-ov .pl-r:not(.new) .tx .l2 { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; font-size:13px; font-weight:600; letter-spacing:0; }
+            .nwr-ov .pl-r:not(.new) .tx .l2 .q-pp { font-size:12px; padding:1px 9px; }
+            .nwr-ov .pl-r:not(.new) .n { align-self:center; min-width:34px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:13px; background:rgba(var(--veil-rgb), .08); color:var(--text-soft); font-weight:800; }
+        }
         @media print { .nwr-ov, .nwr-ac { display:none !important; } }
 
         /* «A tocchi»: foglio dal basso */
@@ -2594,6 +2847,8 @@
         .mw-warn { padding:9px 14px; border-radius:11px; font-size:13px; font-weight:600; color:var(--text); background:rgba(var(--warning-rgb),0.12); border:1px solid rgba(var(--warning-rgb),0.7); }
         .mw-ft { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding-top:12px; border-top:1px solid var(--border); font-size:12.5px; color:var(--text-soft); }
         .mw-ftr { margin-left:auto; }
+        .mw-wrow { display:flex; align-items:center; justify-content:space-between; gap:10px 14px; flex-wrap:wrap; padding:6px 8px 6px 14px; }
+        .mw-wrow .mw-modes { flex:0 0 auto; }
         .mw-modes { display:inline-flex; align-items:center; gap:4px; padding:3px; border-radius:11px; background:rgba(var(--veil-rgb),0.06); border:1px solid rgba(var(--veil-rgb),0.14); }
         .mw-modes > span { padding:0 8px 0 9px; font-size:12px; font-weight:700; color:var(--text-soft); }
         .mw-modes button { height:28px; padding:0 11px; border:0; border-radius:8px; background:transparent; color:var(--text-soft); font-family:'Outfit',sans-serif; font-size:12.5px; font-weight:700; cursor:pointer; }
@@ -2983,6 +3238,23 @@
             html[data-pcmode="excel"] #desktopBody .pcb-row2 { padding: 6px 20px; }
             html[data-pcmode="excel"] #desktopBody .pcb-row3 { padding: 6px 20px; }
         }
+
+        /* v124 — Tabella PC: colonna «Stato» stretta; Duplica/Elimina compaiono sulla riga al passaggio del mouse; più spazio a fornitore/cliente/località; sotto-etichette dell'intestazione più grandi */
+        html[data-pcmode="excel"] #desktopBody table { min-width: 980px !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-th:last-child { width: 120px !important; min-width: 0 !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-c-stato { width: 120px !important; position: relative; }
+        html[data-pcmode="excel"] #desktopBody .pc-c-stato .pc-st { min-width: 0 !important; padding: 0 9px 0 7px !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-c-stato .pc-sbar { justify-content: flex-start !important; gap: 6px !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-c-stato .pc-row-actions { display: none !important; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: var(--surface); padding: 3px; border-radius: 9px; box-shadow: 0 2px 10px rgba(0,0,0,.22); }
+        html[data-pcmode="excel"] #desktopBody tr:hover .pc-c-stato .pc-row-actions, html[data-pcmode="excel"] #desktopBody tr:focus-within .pc-c-stato .pc-row-actions { display: flex !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-th { font-size: 12px !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-th-partenza::after, html[data-pcmode="excel"] #desktopBody .pc-th-arrivo::after { font-size: 12.5px !important; font-weight: 800 !important; color: var(--text-soft) !important; margin-left: 14px !important; letter-spacing: .2px !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-code { font-size: calc(13.5px*var(--pc-f)) !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-loc-in { font-size: calc(14px*var(--pc-f)) !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-loc-code { width: 45% !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-c-prod, html[data-pcmode="excel"] #desktopBody .pc-th-prodotto { width: 150px !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-c-trasp { width: 112px !important; }
+        html[data-pcmode="excel"] #desktopBody .pc-c-date { width: 118px !important; }
 
         /* (v78) Rimosso l'override dei popup in vista PC: ora tutto usa le stesse variabili di tema,
            quindi anche Multi-Tratta, DB appresi, conferma Excel, popup data e conflitto Drive seguono chiaro/scuro. */
@@ -5639,8 +5911,10 @@
             body:not(.desktop-view-active) .top-bar-right {flex-direction:row !important; align-items:center !important;}
             body:not(.desktop-view-active) .hdr-btn,
             body:not(.desktop-view-active) .theme-toggle-btn {width:38px !important; height:38px !important; border-radius:50% !important; background:none !important; border:0 !important;}
-            body:not(.desktop-view-active) .hdr-save {color:var(--success);}
-            body:not(.desktop-view-active) .hdr-load {color:var(--ac-cyan);}
+            body:not(.desktop-view-active) .hdr-drv {color:var(--text-soft);}
+            body:not(.desktop-view-active) .hdr-drv.on, body:not(.desktop-view-active) .hdr-drv.saved {color:var(--success);}
+            body:not(.desktop-view-active) .hdr-drv.saving {color:var(--warning);}
+            body:not(.desktop-view-active) .hdr-drv.err {color:var(--ac-red);}
             body:not(.desktop-view-active) .drive-strip {margin:5px 14px 0; padding:0; background:none; border:0; max-width:none !important; text-align:left !important;}
             body:not(.desktop-view-active) .drive-strip > div {justify-content:flex-start !important; gap:7px !important;}
             body:not(.desktop-view-active) .drive-strip #driveStatusText {white-space:normal !important; font:600 11px/1.2 'Outfit',sans-serif !important; letter-spacing:0 !important; color:var(--text-dim) !important;}
@@ -5914,6 +6188,12 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         <div class="tm-row"><div class="tm-step" data-look="bri"></div></div>
         <div class="tm-title">Contrasto</div>
         <div class="tm-row"><div class="tm-step" data-look="con"></div></div>
+        <div class="tm-upd">
+            <div class="tm-title">App</div>
+            <div class="tm-ver" id="tmVer"></div>
+            <button type="button" class="tm-seg tm-updb" onclick="pcForceUpdate()">Aggiorna app</button>
+            <div class="tm-hint">Se vedi una versione vecchia. I tuoi viaggi restano dove sono.</div>
+        </div>
     </div>
     <div class="top-bar">
         <div class="top-bar-left">
@@ -5937,6 +6217,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         <button id="mailBtn" class="hdr-btn hdr-mail on" onclick="pcMailBtnClick()" type="button" title="Mail ai trasportatori" aria-label="Mail ai trasportatori"></button>
         <button id="syncBtn" class="hdr-btn hdr-save" onclick="driveSync()" type="button" title="Salva su Drive" aria-label="Salva su Drive"><svg class="hb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg><span class="hb-lbl">Salva</span></button>
         <button id="loadBtn" class="hdr-btn hdr-load" onclick="driveLoad()" type="button" title="Carica da Drive" aria-label="Carica da Drive"><svg class="hb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg><span class="hb-lbl">Carica</span></button>
+        <button id="drvBtn" class="hdr-btn hdr-drv" onclick="drvSheetOpen()" type="button" title="Drive: salva o scarica i viaggi" aria-label="Drive: salva o scarica i viaggi" aria-haspopup="dialog"><svg class="hb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 18.5A4.5 4.5 0 0 0 17.2 9.6 6 6 0 0 0 5.7 11 4 4 0 0 0 6.5 18.5Z"/></svg><span class="hb-lbl">Drive</span></button>
         <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleThemeMenu(event)" type="button" aria-label="Aspetto: tema, scurezza, luminosità e contrasto" title="Aspetto: tema, scurezza, luminosità e contrasto">
             <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8z"/></svg>
             <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -6638,6 +6919,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         if (!m || !b) return;
         if (m.style.display !== 'none') { _closeThemeMenu(); return; }
         _syncThemeMenu();
+        try { var _tv = document.getElementById('tmVer'); if (_tv) _tv.textContent = 'App Viaggi ' + APP_VERSION; } catch (eV) {}      // v123e
         m.style.display = 'block';
         var r = b.getBoundingClientRect();
         if (b.id === 'pcRailTheme') {      // v120: dalla colonna si apre a destra, allineato in basso
@@ -6969,8 +7251,29 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             return 'transporter-default';
         }
 
-        // Initialize
-        window.onload = function() {
+        // ═══ v123d — librerie da rete caricate DOPO l'avvio e senza bloccare nulla ═══
+        //  Prima: <script> di xlsx/exceljs/Google nell'<head> + avvio in window.onload = l'app non partiva finché la rete non aveva finito di scaricarli
+        //  (con rete lenta o filtrata: schermata nera per decine di secondi). Ora: l'avvio (_appBoot) parte a pagina pronta; le librerie arrivano dopo, in background.
+        var _LIB_URL = { XLSX: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', ExcelJS: 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js', GIS: 'https://accounts.google.com/gsi/client' };
+        var _libSt = {};
+        function _libLoad(name, cb) {
+            var st, s, i, q;
+            if (name !== 'GIS' && typeof window[name] !== 'undefined') { if (cb) cb(true); return; }
+            st = _libSt[name];
+            if (st && st.q) { if (cb) st.q.push(cb); return; }
+            st = _libSt[name] = { q: cb ? [cb] : [] };
+            s = document.createElement('script'); s.src = _LIB_URL[name]; s.async = true;
+            s.onload = function() { q = st.q; st.q = null; for (i = 0; i < q.length; i++) { try { q[i](true); } catch (e) {} } };
+            s.onerror = function() { q = st.q; _libSt[name] = null; for (i = 0; i < q.length; i++) { try { q[i](false); } catch (e) {} } };
+            document.head.appendChild(s);
+        }
+        function _libsLater() {                                  // a app già aperta: scarica in silenzio ciò che serve per Excel (e Google solo se è riacceso)
+            _libLoad('ExcelJS', null); _libLoad('XLSX', null);
+            try { if (_brGoogleOk()) _libLoad('GIS', null); } catch (e) {}
+        }
+
+        // Initialize (v123d: era window.onload)
+        function _appBoot() {
             if (localStorage.getItem('appVersion') !== 'v59b') {
                 localStorage.setItem('appVersion', 'v59b');
                 // Prima apertura v61 — forza riordino cronologico dei dati salvati
@@ -7046,7 +7349,8 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             } else {
                 updateDriveBtns(false);
             }
-        };
+            setTimeout(_libsLater, 2500);
+        }
 
         // v103: toglie dall'elenco ciò che non è un viaggio (null, numeri, testo) e dà un testo ai campi che servono sempre
         function _tripsSane(arr) {
@@ -7767,13 +8071,16 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             document.getElementById('data').value = _isoDate(today);      // v96: data locale (valueAsDate usava quella UTC: tra mezzanotte e l'una dava ieri)
         }
 
+        // v124: viaggi senza giorno («da definire») hanno data vuota: nei confronti contano come «prima di tutto», mai NaN (un NaN nel sort scombina l'ordine degli altri)
+        function _dtVal(t) { var d = (t && t.data) ? new Date(t.data + 'T12:00:00') : null, v = d ? d.getTime() : 0; return isNaN(v) ? 0 : v; }
+        function _dtCmp(a, b) { return _dtVal(a) - _dtVal(b); }
         function saveNextToLocalStorage() {
             tripsNext.sort(function(a,b) {
                 var da = a.data ? new Date(a.data + 'T12:00:00') : new Date(0);
                 var db = b.data ? new Date(b.data + 'T12:00:00') : new Date(0);
                 return da - db;
             });
-            localStorage.setItem('viaggiLogisticaNext', JSON.stringify(tripsNext));
+            try { localStorage.setItem('viaggiLogisticaNext', JSON.stringify(tripsNext)); } catch (eQn) { try { _storageWarn(eQn); } catch (eQw) {} }      // v124: memoria piena = avviso, non errore
         }
 
         function loadNextFromLocalStorage() {
@@ -7922,11 +8229,11 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             saveTransportersList();
 
             if (currentView === 'next') {
-                tripsNext.sort(function(a,b){ return new Date(a.data) - new Date(b.data); });
+                tripsNext.sort(_dtCmp);
                 saveNextToLocalStorage();
                 renderNextView();
             } else {
-                trips.sort((a, b) => new Date(a.data) - new Date(b.data));
+                trips.sort(_dtCmp);
                 saveToLocalStorage();
                 filteredTrips = [...trips];
                 filterApply();
@@ -9575,7 +9882,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             }
             h = '<div class="bd-col' + (iso && iso === todayStr ? ' today' : '') + '" data-d="' + _escH(iso) + '" data-n="' + list.length + '">'
                 + '<div class="bd-dh" style="background:linear-gradient(135deg,#' + _bdMix(st, '20222a', 0.10) + ',#' + _bdMix(st, '20222a', 0.30) + ')">'
-                + '<span class="bd-dn">' + (d ? _BD_DN[dow] : 'SENZA DATA') + '</span>' + (d ? '<span class="bd-dd">' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '</span>' : '')
+                + '<span class="bd-dn">' + (d ? _BD_DN[dow] : 'DA DEFINIRE') + '</span>' + (d ? '<span class="bd-dd">' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '</span>' : '')
                 + (iso && iso === todayStr ? '<span class="bd-td">OGGI</span>' : '')
                 + (nw ? '<span class="bd-pw" title="' + nw + ' da confermare">⚠' + nw + '</span>' : '') + '<span class="bd-cnt">' + list.length + '</span></div>';
             for (i = 0; i < groups.length; i++) h += _bdGroupHtml(groups[i]);
@@ -9758,7 +10065,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var d = iso ? new Date(iso + 'T12:00:00') : null, st = (_DAY_STRIPE[d ? d.getDay() : 1] || '64748B').toLowerCase();
             return '--d:#' + st + ';--dt:' + _tbRgba(st, 0.13) + ';--dd:#' + _bdMix(st, '20222a', 0.45) + ';--ddk:#' + _bdMix(st, 'ffffff', 0.38);
         }
-        function _tbDayName(iso) { var d = iso ? new Date(iso + 'T12:00:00') : null; return d ? _BD_DN[d.getDay()] : 'SENZA DATA'; }
+        function _tbDayName(iso) { var d = iso ? new Date(iso + 'T12:00:00') : null; return d ? _BD_DN[d.getDay()] : 'DA DEFINIRE'; }
         function _tbDayDate(iso) { var d = iso ? new Date(iso + 'T12:00:00') : null; return d ? ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) : ''; }
         function _tbBy(list) { var by = {}, i, k; for (i = 0; i < list.length; i++) { k = list[i].data || ''; (by[k] = by[k] || []).push(list[i]); } return by; }
         // giorni divisi in due metà il più possibile uguali (per numero di righe); un solo giorno = una sola metà
@@ -11212,7 +11519,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
 
             newTrips.forEach(function(t){ learnFromTrip(t); });
             newTrips.forEach(function(t){ trips.push(t); });
-            trips.sort(function(a,b){ return new Date(a.data+'T12:00:00') - new Date(b.data+'T12:00:00'); });
+            trips.sort(_dtCmp);
             saveToLocalStorage();
             filteredTrips = trips.slice();
             filterApply();
@@ -12194,7 +12501,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 var dayKey = t.data || '';
                 if (dayKey !== lastDay) {
                     lastDay = dayKey;
-                    var label = 'SENZA DATA';
+                    var label = 'DA DEFINIRE';
                     if (dayKey) {
                         var d = new Date(dayKey + 'T12:00:00');
                         label = DAYS[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
@@ -12798,16 +13105,17 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         function _nwrSlotOrder(r) {
             var idx = [];
             r.slots.forEach(function (s, i) { idx.push(i); });
-            function key(i) { var s = r.slots[i]; return s.d ? String(_NWR_K.indexOf(s.d)) + '|' : '9|' + (s.date || ''); }
+            function key(i) { var s = r.slots[i]; return s.d ? String(_NWR_K.indexOf(s.d)) + '|' : '9|' + (s.date || '~'); }      // v124: «da definire» (senza data) per ultimo
             idx.sort(function (a, b) { var ka = key(a), kb = key(b); return ka < kb ? -1 : (ka > kb ? 1 : a - b); });
             return idx;
         }
         function _nwrSlotLbl(s) {
             if (s.d) return _NWR_L[_NWR_K.indexOf(s.d)] + ' ' + (_nwr.dates[s.d] || '').slice(8, 10);
+            if (!s.date) return 'Da definire';
             var dt = new Date(s.date + 'T12:00:00');
             return _NWR_DOW[dt.getDay()] + ' ' + _nwrDM(s.date);
         }
-        function _nwrLaneEl(i) { return document.querySelector(_nwrIsPC() ? '#nwrFix .nw-ac[data-i="' + i + '"]' : '#nwrGrid .pl-ln[data-i="' + i + '"]'); }
+        function _nwrLaneEl(i) { return document.querySelector(_nwrIsPC() ? '#nwrFix .q-r[data-i="' + i + '"]' : '#nwrGrid .pl-ln[data-i="' + i + '"]'); }
         function _nwrFindLane(car, f, a, p) {
             var k = [_srchNorm(car), _srchNorm(f), _srchNorm(a), _srchNorm(p || '')].join('|');
             for (var i = 0; i < _nwr.rows.length; i++) {
@@ -12835,7 +13143,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 +   '<button type="button" class="nwr-btn2" data-a="cancel">Esci senza salvare</button><button type="button" class="nwr-go" id="nwrGo" data-a="go"></button></div></div>'
                 + '<div class="pl-scrim" id="nwrScrim" data-a="pclose" style="display:none"></div>'
                 + '<div class="pl-pn" id="nwrPn" role="dialog" aria-label="Aggiungi tratta" style="display:none">'
-                +   '<div class="pl-step" aria-hidden="true"><b>1</b>Scegli la tratta</div>'
+                +   '<div class="pl-step" aria-hidden="true"><b>1</b>Scegli i trasportatori e le tratte</div>'
                 +   '<div class="pl-pnh"><label class="pl-s">' + _nwrIc('search', 18) + '<input type="text" id="nwrQ" data-k="q" placeholder="Scrivi trasportatore o tratta…" aria-label="Cerca trasportatore o tratta" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>'
                 +     '<button type="button" class="nwr-ib sm" data-a="pclose" aria-label="Chiudi l\'elenco">' + _nwrIc('x', 18) + '</button></div>'
                 +   '<div class="pl-flt" id="nwrPf" role="group" aria-label="Quali tratte mostrare"></div>'
@@ -12884,7 +13192,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var o = _nwrBuild();
             if (o.style.display !== 'none' && _nwr) return;      // già aperta (es. tasto N con il fuoco su un pulsante): non si azzera la bozza
             var wk = (currentView === 'desktop') ? (_pcWeekMode === 'next' ? 1 : 0) : (currentView === 'next' ? 1 : 0);
-            _nwr = { wk: wk, mode: 'c', rows: [], cars: [], all: [], pnl: [], pn: { open: false, q: '', car: '', flt: 'all' }, dates: {}, have: {}, act: null, col: {}, exo: {}, cmp: false, spy: '', undo: null };
+            _nwr = { wk: wk, mode: 'c', rows: [], cars: [], all: [], pnl: [], pn: { open: false, q: '', car: '', flt: 'all', ex: {} }, dates: {}, have: {}, act: null, col: {}, exo: {}, cmp: false, spy: '', undo: null, tf: '' };
             try { _nwr.cmp = localStorage.getItem('nwrCmp') === '1'; } catch (eCm) {}
             if (pre) {
                 var r = _nwrNewRow(pre.trasportatore || pre.car || '');
@@ -12931,7 +13239,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             if (ac && ac.style.display === 'block' && _nwrAcInp && _nwrAcInp.value.trim()) { _nwrAcHide(); return; }      // con del testo scritto: il primo Esc chiude solo i suggerimenti
             _nwrAcHide();
             if (_nwr && _nwr.pn.open && !_nwrIsPC()) { _nwrPnClose(); return; }      // poi l'elenco «Aggiungi tratta»
-            if (_nwr && _nwrIsPC()) { var xr0 = _nwr.rows[_nwrActIdx()]; if (xr0 && xr0.x) { xr0.x = false; _nwrPaintPc(); return; } }      // v111: Esc chiude i dettagli della tratta scelta
+            if (_nwr && _nwrIsPC()) { var xj; for (xj = _nwr.rows.length - 1; xj >= 0; xj--) { if (_nwr.rows[xj].x) { _nwr.rows[xj].x = false; _nwrPaintPc(); return; } } }      // v124: Esc chiude i dettagli di una tratta aperta
             if (_nwr && _nwrIsPC() && _nwr.pn.q) { _nwrPnClose(); return; }      // PC (v108): con del testo nella ricerca, il primo Esc la svuota
             nwrClose(true);
         }
@@ -12961,23 +13269,26 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         // una riga = [tratta] [Lun…Ven] [⋯ 🗑] + (aperta con ⋯) la zona dei dettagli
         function _nwrInfoHtml(r) {
             var car = String(r.car || '').trim(), f = String(r.f || '').trim(), a = String(r.a || '').trim(), p = String(r.p || '').trim();
-            var h = '<div class="pl-r1">' + (car ? '<span class="pl-tag">' + _escH(car) + '</span>' : '<span class="pl-tag none">Trasportatore?</span>') + '</div>';
-            h += (f || a) ? '<div class="rt">' + (_escH(f) || '…') + '<i>→</i>' + (_escH(a) || '…') + '</div>'
+            var fl = _nwqLoc(f), al = _nwqLoc(a), nT = r.slots.length, nW = 0, nG = 0;
+            r.slots.forEach(function (s0) { if (s0.st === 'w') nW++; });
+            var h = '<div class="pl-r1">' + (car ? '<span class="pl-tag">' + _escH(car) + '</span>' : '<span class="pl-tag none">Trasportatore?</span>')
+                + (nT ? '<span class="pl-cn">' + nT + ' ' + _pv(nT) + (nW ? ' · ' + nW + ' da conf.' : '') + '</span>' : '') + '</div>';
+            h += (f || a) ? '<div class="rt">' + (f ? _nwqNmH(fl, f) : '…') + '<i>→</i>' + (a ? _nwqNmH(al, a) : '…') + '</div>'
                 : '<div class="rt empty">Tratta da scrivere: tocca «⋯»</div>';
-            var meta = [];
-            if (p) meta.push(_escH(p));
-            if (String(r.ddt || '').trim()) meta.push('DDT ' + _escH(String(r.ddt).trim()));
-            if (String(r.note || '').trim()) meta.push('Nota: ' + _escH(String(r.note).trim()));
-            if (meta.length) h += '<div class="pr">' + meta.join(' · ') + '</div>';
+            var meta = _nwqCodesH(fl, al, p, '');
+            if (String(r.ddt || '').trim()) meta += '<span class="q-mt">DDT ' + _escH(String(r.ddt).trim()) + '</span>';
+            if (String(r.note || '').trim()) meta += '<span class="q-mt">Nota: ' + _escH(String(r.note).trim()) + '</span>';
+            if (meta) h += '<div class="pr">' + meta + '</div>';
             var oc = '';
             _nwrSlotOrder(r).forEach(function (si) {
-                var s = r.slots[si];
+                var s = r.slots[si], gi = s.d ? _NWR_K.indexOf(s.d) : -1;
                 var w = s.st === 'w', lbl = _nwrSlotLbl(s);
-                oc += '<span class="nwr-tk ' + (w ? 'wn' : 'ok') + '"><button type="button" data-a="flip" data-s="' + si + '" aria-label="' + lbl + ': ' + (w ? 'da confermare' : 'confermato') + '. Tocca per cambiare">'
+                if (gi >= 0) nG++;
+                oc += '<span class="nwr-tk ' + (w ? 'wn' : 'ok') + (gi >= 0 ? ' q-y' + (gi + 1) + ' q-gr' : '') + '"><button type="button" data-a="flip" data-s="' + si + '" aria-label="' + lbl + ': ' + (w ? 'da confermare' : 'confermato') + '. Tocca per cambiare">'
                     + _nwrIc(w ? 'warn' : 'check', 15) + ' ' + lbl + '</button>'
                     + '<button type="button" class="x" data-a="unslot" data-s="' + si + '" aria-label="Togli il viaggio di ' + lbl + '">' + _nwrIc('x', 14) + '</button></span>';
             });
-            if (oc) h += '<div class="pl-oc">' + oc + '</div>';
+            if (oc) h += '<div class="pl-oc' + (nG === nT ? ' q-allg' : '') + '">' + oc + '</div>';      // v125: i viaggi nei giorni della settimana si vedono già nelle caselle colorate: i chip compaiono solo con «⋯» aperto (o per le altre date)
             return h;
         }
         function _nwrDaysHtml(r) {
@@ -13059,7 +13370,8 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             if (d) d.innerHTML = _nwrDaysHtml(r);
             if (inf) inf.innerHTML = _nwrInfoHtml(r);
         }
-        function _nwrPcRefInfo(i) {      // PC: mentre si scrive nei dettagli: si aggiornano la striscia (senza toccare le caselle) e le righe dell'elenco
+        function _nwrPcRefInfo(i) { _nwqRefInfo(i); }
+        function _nwrPcRefInfoOld(i) {      // (v111, non più usata)
             var ln = _nwrLaneEl(i), r = _nwr.rows[i], l, tl, car;
             if (!r) return;
             if (ln) {
@@ -13181,6 +13493,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         }
         function _nwrPaintPn() {
             if (!_nwr) return;
+            if (_nwrIsPC()) { _nwqPnPaint(); return; }      // v124: PC: trasportatori con le loro tratte
             var pn = _nwr.pn, cn = pn.car ? _srchNorm(pn.car) : '', terms = _srchTerms(pn.q), pcv = _nwrIsPC(), flt = pcv ? (pn.flt || 'all') : 'all';
             var ch = '';
             _nwr.cars.forEach(function (n) {
@@ -13195,11 +13508,11 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             _nwrPaintPf();
             var rh = '';
             list.forEach(function (x, idx) {
-                var ri = _nwrFindLane(x.t, x.f, x.a, x.p || ''), inl = ri >= 0 && (!pcv || _nwr.rows[ri].slots.length > 0);
+                var ri = _nwrFindLane(x.t, x.f, x.a, x.p || ''), inl = ri >= 0 && (!pcv || _nwr.rows[ri].slots.length > 0), fl = _nwqLoc(x.f), al = _nwqLoc(x.a);
                 rh += '<button type="button" class="pl-r' + (inl ? ' on' : '') + '" style="' + _nwrCarVars(x.t) + '" data-a="proute" data-i="' + idx + '"' + (inl ? ' title="' + (pcv ? 'Già inserita: tocca per aggiungere altri giorni' : 'Già nell\'elenco: tocca per andarci') + '"' : '') + '>'
                     + (inl ? _nwrIc('check', 16) : '')
                     + (cn ? '' : '<span class="pl-tg">' + _escH(x.t) + '</span>')
-                    + (pcv ? _nwrRouteTx(x, inl ? _nwrDotsHtml(ri) : '') : '<span class="tx"><b>' + _escH(x.f) + '</b> <i>→</i> <b>' + _escH(x.a) + '</b>' + (x.p ? ' <small>· ' + _escH(x.p) + '</small>' : '') + '</span>')
+                    + (pcv ? _nwrRouteTx(x, inl ? _nwrDotsHtml(ri) : '') : '<span class="tx"><span class="l1">' + _nwqNmH(fl, x.f) + '<i class="a">→</i>' + _nwqNmH(al, x.a) + '</span><span class="l2">' + _nwqCodesH(fl, al, x.p, '') + '</span></span>')
                     + (x.n ? '<span class="n">' + x.n + '×</span>' : '') + '</button>';
             });
             if (!list.length) rh = '<div class="pl-rn">' + (flt === 'in' ? 'Nessuna tratta ancora inserita.' : (flt === 'out' && !terms.length && !pn.car ? 'Tutte le tratte più usate sono già inserite.' : 'Nessuna tratta trovata' + (pn.car ? ' per ' + _escH(pn.car) : '') + '. Usa «Scrivi una tratta nuova…».')) + '</div>';
@@ -13229,20 +13542,25 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             return i;
         }
         function _nwrPickRoute(x) {
-            _nwrPnClose();
-            var i = _nwrFindLane(x.t, x.f, x.a, x.p || '');
-            if (i >= 0) {      // la stessa tratta c'è già: ci si porta lì, non se ne fa una seconda
-                if (_nwrIsPC()) _nwrPcActivate(i, true); else _nwrFlash(i);
+            var i = _nwrFindLane(x.t, x.f, x.a, x.p || ''), rr;
+            if (!_nwrIsPC()) _nwrPnClose();      // telefono: l'elenco si chiude; PC (v124): resta aperto, si scelgono più tratte di fila
+            if (i >= 0) {
+                rr = _nwr.rows[i];
+                if (_nwrIsPC() && !rr.slots.length && !rr.touched && !rr.x) {      // v124: già aggiunta ma senza viaggi: un altro tocco la toglie
+                    _nwr.rows.splice(i, 1); _nwr.act = null;
+                    _nwrPaintPc(); _nwrPaintTot();
+                    return;
+                }
+                if (_nwrIsPC()) { _nwrPcActivate(i, true); _nwqScrollLane(i); } else _nwrFlash(i);      // la stessa tratta c'è già: ci si porta lì, non se ne fa una seconda
                 return;
             }
-            if (_nwrIsPC()) _nwrDropBlank();
             _nwrAddLane({ car: x.t, f: x.f, a: x.a, p: x.p || '' }, false);
+            if (_nwrIsPC()) _nwqScrollLane(_nwr.rows.length - 1);
             try { haptic('light'); } catch (e) {}
         }
-        function _nwrNewLane() {
-            var car = _nwr.pn.car || (_nwr.rows.length ? String(_nwr.rows[_nwr.rows.length - 1].car || '').trim() : '') || '';      // senza pillole → il trasportatore dell'ultima tratta
-            _nwrPnClose();
-            if (_nwrIsPC()) _nwrDropBlank();
+        function _nwrNewLane(carArg) {
+            var car = carArg || _nwr.pn.car || (_nwr.rows.length ? String(_nwr.rows[_nwr.rows.length - 1].car || '').trim() : '') || '';      // senza pillole → il trasportatore dell'ultima tratta
+            if (!_nwrIsPC()) _nwrPnClose();
             var i = _nwrAddLane({ car: car }, true);
             _nwrFocusFirstEmpty(i);
         }
@@ -13252,6 +13570,235 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         //  Telefono (< 1000 px): restano le corsie di v106; in più ogni viaggio ha il suo segno ✓/⚠.
         // ═══════════════════════════════════════════════════════════════════
         var _nwrToT = 0, _nwrSpyRaf = 0, _nwrNwT = 0, _nwrFlRT = 0;
+        // ═══════════════════════════════════════════════════════════════════
+        //  v124 — «Nuovi viaggi» PC, riprogettata: a sinistra i trasportatori con le loro tratte (anche tutte in un colpo), in alto a destra UNA griglia
+        //  tratta × giorno (Lun–Ven + «Da definire»), sotto la tabella dei soli viaggi aggiunti. Un tocco su una casella = un viaggio (stato scelto in alto);
+        //  «Da definire» = il viaggio c'è ma il giorno si decide dopo (sempre «da confermare», data vuota). ES5.
+        // ═══════════════════════════════════════════════════════════════════
+        var _nwqChipC = {};
+        function _nwqChip(car, lab) {      // la pastiglia del trasportatore, uguale a quella delle righe dell'app (stile preso da _tbRowHtml, una volta per nome)
+            var k = String(car || ''), d, c;
+            if (_nwqChipC[k] === undefined) {
+                d = document.createElement('div');
+                try { d.innerHTML = _tbRowHtml({ trasportatore: k, partenza: 'a', arrivo: 'b', prodotto: '', note: '', ddt: '', daConfermare: false }, -1, false, {}); } catch (e) {}
+                c = d.querySelector('.tb-chip');
+                _nwqChipC[k] = c ? (c.getAttribute('style') || '') : '';
+            }
+            return '<span class="tb-chip" style="' + _escH(_nwqChipC[k]) + '">' + _escH(lab || k) + '</span>';
+        }
+        // v125: una località «Nome - CODICE» → nome, codice e colore del pallino (la stessa palette di fornitori e clienti dell'app)
+        function _nwqLoc(v) {
+            var s = _srchSplitLoc(String(v || '').trim()), c = '';
+            try { c = _xpDot(s.code || s.name) || ''; } catch (e) {}
+            return { name: s.name, code: s.code, c: c ? '#' + c : '', raw: String(v || '').trim() };
+        }
+        function _nwqDotH(c) { return '<span class="q-dot"' + (c ? ' style="--xc:' + c + '"' : '') + '></span>'; }
+        function _nwqNmH(L, raw) { return '<span class="q-nm">' + _nwqDotH(L.c) + _escH(L.name || raw) + '</span>'; }      // pallino + nome: vanno a capo insieme
+        function _nwqCodeH(code, c) { return '<u class="q-xc"' + (c ? ' style="--xc:' + c + '"' : '') + '>' + _escH(code || '—') + '</u>'; }
+        function _nwqCodesH(fl, al, p, sep) {      // «CODICE → CODICE» (colorati) + prodotto in una pastiglia
+            var cd = (fl.code || al.code) ? _nwqCodeH(fl.code, fl.c) + '<span class="q-ar">→</span>' + _nwqCodeH(al.code, al.c) : '';
+            return cd + (p ? (cd ? sep : '') + '<span class="q-pp">' + _escH(p) + '</span>' : '');
+        }
+        function _nwqDayCls(s) { return _nwqIsU(s) ? 'q-yu' : (s.d ? 'q-y' + (_NWR_K.indexOf(s.d) + 1) : 'q-yx'); }
+        function _nwqDayChip(s, lab) {      // la pastiglia del giorno nella tabella: «LUN 30», «DA DEFINIRE»
+            var i;
+            if (_nwqIsU(s)) return '<span class="q-dchip">Da definire</span>';
+            i = lab.indexOf(' ');
+            return '<span class="q-dchip">' + _escH(i > 0 ? lab.slice(0, i) : lab) + (i > 0 ? ' <b>' + _escH(lab.slice(i + 1)) + '</b>' : '') + '</span>';
+        }
+        function _nwqIsU(s) { return !s.d && !s.date; }
+        function _nwqCntU(r) { var n = 0; r.slots.forEach(function (s) { if (_nwqIsU(s)) n++; }); return n; }
+        function _nwqLaneGroups() {      // le tratte raggruppate per trasportatore, nell'ordine in cui compaiono
+            var g = [], by = {};
+            _nwr.rows.forEach(function (r, ri) {
+                var k = _srchNorm(String(r.car || '').trim());
+                if (!Object.prototype.hasOwnProperty.call(by, k)) { by[k] = { k: k, car: String(r.car || '').trim(), lanes: [] }; g.push(by[k]); }
+                by[k].lanes.push(ri);
+            });
+            return g;
+        }
+        function _nwqCell(r, ri, k, idx) {
+            var u = (k === 'u'), c, w, n, lab, al, b, x;
+            if (u) { c = 0; w = _nwqCntU(r); } else { x = _nwrCnt(r, k); c = x.c; w = x.w; }
+            n = c + w;
+            lab = u ? 'Da definire' : _NWR_L[idx] + ' ' + (_nwr.dates[k] || '').slice(8, 10);
+            al = lab + ' · ' + _nwrRowName(ri) + ': ' + (n ? n + ' ' + _pv(n) + ' da aggiungere' + (c && w ? ' (' + w + ' da confermare)' : '') + '; tocca per aggiungerne un altro' : 'nessun viaggio; tocca per aggiungerne uno') + (u ? ' (sempre da confermare)' : '');
+            b = '<button type="button" class="q-c" data-a="day" data-d="' + k + '" aria-label="' + _escH(al) + '" title="' + _escH(al) + '">';
+            if (n) {
+                if (c) b += '<span class="q-b ok">' + _nwrIc('check', 15) + c + '</span>';
+                if (w) b += '<span class="q-b wn">' + _nwrIc('warn', 15) + w + '</span>';
+            } else b += '<span class="q-b no">' + _nwrIc('plus', 17) + '</span>';
+            b += '</button>';
+            return '<div class="q-cw' + (u ? ' u' : '') + '">' + b + (n ? '<button type="button" class="q-m" data-a="dec" data-d="' + k + '" aria-label="Togli un viaggio: ' + _escH(lab) + '" title="Togli un viaggio">' + _nwrIc('minus', 12) + '</button>' : '') + '</div>';
+        }
+        function _nwqLaneInfo(r) {
+            var fs = _srchSplitLoc(String(r.f || '').trim()), as = _srchSplitLoc(String(r.a || '').trim()), p = String(r.p || '').trim(), rt, cd, sb;
+            rt = (fs.name || as.name) ? _escH(fs.name || '…') + ' → ' + _escH(as.name || '…') : '<span class="emp">Tratta da scrivere: tocca «⋯»</span>';
+            cd = (fs.code || as.code) ? _escH(fs.code || '—') + ' → ' + _escH(as.code || '—') : '';
+            sb = cd + (p ? (cd ? ' · ' : '') + _escH(p) : '');
+            return '<div class="q-rt">' + rt + '</div>' + (sb ? '<div class="q-sb">' + sb + '</div>' : '');
+        }
+        function _nwqLaneHtml(ri) {
+            var r = _nwr.rows[ri], car = String(r.car || '').trim(), h;
+            h = '<div class="q-r' + (r.x ? ' xo' : '') + '" data-i="' + ri + '" style="' + (car ? _nwrCarVars(car) : '') + '">'
+                + '<div class="q-t"><div class="q-tt">' + _nwqLaneInfo(r) + '</div></div>';
+            _NWR_K.forEach(function (k, idx) { h += _nwqCell(r, ri, k, idx); });
+            h += _nwqCell(r, ri, 'u', 0)
+                + '<div class="q-x pl-tools">' + _nwrToolsHtml(r) + '</div>'
+                + '<div class="pl-xr">' + (r.x ? _nwrXHtml(r) : '') + '</div></div>';
+            return h;
+        }
+        function _nwqGridHtml() {
+            var gs = _nwqLaneGroups(), h, tt = {}, tw = {}, k;
+            h = '<div class="q-g" role="group" aria-label="Tratte e giorni"><div class="q-h"><div>Tratte da aggiungere</div>';
+            _NWR_K.forEach(function (d, i) { h += '<div>' + _NWR_L[i] + ' <b>' + (_nwr.dates[d] || '').slice(8, 10) + '</b><small>già ' + (_nwr.have[d] || 0) + '</small></div>'; });
+            h += '<div class="u">Da definire<small>senza giorno</small></div><div></div></div>';
+            gs.forEach(function (g) {
+                var n = 0, w = 0, nl = g.lanes.length;
+                g.lanes.forEach(function (ri) { _nwr.rows[ri].slots.forEach(function (s) { n++; if (s.st === 'w') w++; }); });
+                h += '<div class="q-gh">' + _nwqChip(g.car || '?', g.car || 'Trasportatore?')
+                    + '<span>' + nl + (nl === 1 ? ' tratta' : ' tratte') + ' · ' + n + ' ' + _pv(n) + (w ? ' · ' + w + ' da confermare' : '') + '</span>'
+                    + (g.car ? '<button type="button" data-a="pnewc" data-v="' + _escH(g.car) + '" title="Una tratta nuova di ' + _escH(g.car) + '">' + _nwrIc('plus', 14) + ' Tratta di ' + _escH(g.car) + '</button>' : '') + '</div>';
+                g.lanes.forEach(function (ri) { h += _nwqLaneHtml(ri); });
+            });
+            _NWR_K.concat(['u']).forEach(function (d) { tt[d] = 0; tw[d] = 0; });
+            _nwr.rows.forEach(function (r) { r.slots.forEach(function (s) { k = s.d || (s.date ? '' : 'u'); if (!k) return; tt[k]++; if (s.st === 'w') tw[k]++; }); });
+            h += '<div class="q-f"><div>Totale nuovi</div>';
+            _NWR_K.concat(['u']).forEach(function (d) { h += '<div>' + tt[d] + (tt[d] === 1 ? ' nuovo' : ' nuovi') + '<small>' + (tw[d] ? tw[d] + ' da conf.' : '&nbsp;') + '</small></div>'; });
+            h += '<div></div></div>';
+            h += '<div class="pl-hint">Tocca una casella per aggiungere un viaggio (con lo stato scelto qui sopra); tocca ancora per aggiungerne un altro, con il − ne togli uno. «Da definire»: il viaggio c\'è, il giorno lo decidi dopo (resta sempre «da confermare»).</div></div>';
+            return h;
+        }
+        // i viaggi aggiunti: per trasportatore (come la griglia), poi per giorno, poi per tratta
+        function _nwqTripRows() {
+            var out = [], gs = _nwqLaneGroups(), ord = {};
+            gs.forEach(function (g) { g.lanes.forEach(function (ri) {
+                _nwr.rows[ri].slots.forEach(function (s, si) {
+                    var dk = s.d ? String(_NWR_K.indexOf(s.d)) : (s.date ? '5' + s.date : '9');
+                    out.push({ r: _nwr.rows[ri], ri: ri, s: s, si: si, g: gs.indexOf(g), dk: dk });
+                });
+            }); });
+            out.sort(function (a, b) { if (a.g !== b.g) return a.g - b.g; if (a.dk !== b.dk) return a.dk < b.dk ? -1 : 1; if (a.ri !== b.ri) return a.ri - b.ri; return a.si - b.si; });
+            return out;
+        }
+        function _nwqTableHtml() {
+            var all = _nwqTripRows(), by = {}, order = [], rows = all, h, tf = _nwr.tf || '', i, x;
+            all.forEach(function (x0) { var c = String(x0.r.car || '').trim(), k = _srchNorm(c); if (!by[k]) { by[k] = { n: 0, car: c }; order.push(k); } by[k].n++; });
+            if (tf && !by[tf]) { tf = _nwr.tf = ''; }
+            if (tf) rows = all.filter(function (x1) { return _srchNorm(String(x1.r.car || '').trim()) === tf; });
+            h = '<div class="q-wrap"><div class="q-sec"><span class="n">3</span><b>Viaggi aggiunti ' + (_nwr.wk ? 'alla settimana prossima' : 'a questa settimana') + '</b>';
+            if (all.length) {
+                h += '<div class="q-fl"><button type="button" data-a="tfilt" data-v="" class="' + (tf ? '' : 'on') + '" aria-pressed="' + (tf ? 'false' : 'true') + '">Tutti ' + all.length + '</button>';
+                if (order.length > 1) order.forEach(function (k) { h += '<button type="button" data-a="tfilt" data-v="' + _escH(k) + '" class="' + (tf === k ? 'on' : '') + '" aria-pressed="' + (tf === k ? 'true' : 'false') + '">' + _escH(by[k].car || '?') + ' ' + by[k].n + '</button>'; });
+                h += '</div>';
+            }
+            h += '</div>';
+            if (!all.length) return h + '<div class="nw-hint">Qui compaiono i viaggi che aggiungi: tocca una casella della griglia, qui sopra.</div></div>';
+            h += '<div class="q-t3 h"><div>Giorno</div><div>Trasp.</div><div>Partenza</div><div>Arrivo</div><div>Prodotto</div><div>Stato</div><div></div></div>';
+            for (i = 0; i < rows.length; i++) {
+                x = rows[i];
+                var r = x.r, s = x.s, w = s.st === 'w', u = _nwqIsU(s), lab = _nwrSlotLbl(s), fs = _srchSplitLoc(String(r.f || '').trim()), as = _srchSplitLoc(String(r.a || '').trim());
+                h += '<div class="q-t3 ' + (w ? 'wn' : 'ok') + (u ? ' u' : '') + ' ' + _nwqDayCls(s) + '" data-i="' + x.ri + '" data-s="' + x.si + '" style="' + _nwrCarVars(String(r.car || '')) + '">'
+                    + '<div class="d">' + _nwqDayChip(s, lab) + '</div>'
+                    + '<div class="c">' + _nwqChip(String(r.car || '').trim() || '?', String(r.car || '').trim() || '?') + '</div>'
+                    + '<div class="pt" title="' + _escH(String(r.f || '')) + '">' + _escH(fs.code || fs.name || '…') + (fs.code && fs.name ? '<small>' + _escH(fs.name) + '</small>' : '') + '</div>'
+                    + '<div class="pt" title="' + _escH(String(r.a || '')) + '">' + _escH(as.code || as.name || '…') + (as.code && as.name ? '<small>' + _escH(as.name) + '</small>' : '') + '</div>'
+                    + '<div class="pp" title="' + _escH(String(r.p || '')) + '">' + _escH(String(r.p || '')) + '</div>'
+                    + '<div class="st">' + (u
+                        ? '<span class="q-tg wn st" title="Senza giorno: sempre da confermare">' + _nwrIc('warn', 15) + '<span>Da confermare</span></span>'
+                        : '<button type="button" class="q-tg ' + (w ? 'wn' : 'ok') + '" data-a="flip" aria-pressed="' + (w ? 'true' : 'false') + '" aria-label="' + _escH(lab) + ': ' + (w ? 'da confermare' : 'confermato') + '. Tocca per cambiare" title="' + (w ? 'Da confermare: tocca per segnarlo Confermato' : 'Confermato: tocca per segnarlo Da confermare') + '">' + _nwrIc(w ? 'warn' : 'check', 15) + '<span>' + (w ? 'Da confermare' : 'Confermato') + '</span></button>') + '</div>'
+                    + '<div class="a"><button type="button" class="nw-ib" data-a="dup" aria-label="Un altro viaggio uguale, ' + _escH(lab) + '" title="Un altro viaggio uguale">' + _nwrIc('plus', 16) + '</button>'
+                    + '<button type="button" class="nw-ib" data-a="unslot" aria-label="Togli il viaggio di ' + _escH(lab) + '" title="Togli questo viaggio">' + _nwrIc('x', 16) + '</button></div></div>';
+            }
+            return h + '</div>';
+        }
+        // mentre si scrive nei dettagli di una tratta: solo il suo nome/colore, la tabella e l'elenco a sinistra (la griglia non si ridisegna: niente caselle che perdono il fuoco)
+        function _nwqRefInfo(i) {
+            var ln = _nwrLaneEl(i), r = _nwr.rows[i], tt, tl, car;
+            if (!r) return;
+            if (ln) {
+                car = String(r.car || '').trim();
+                tt = ln.querySelector('.q-tt'); if (tt) tt.innerHTML = _nwqLaneInfo(r);
+                tl = ln.querySelector('.pl-tools'); if (tl) tl.innerHTML = _nwrToolsHtml(r);
+                ln.setAttribute('style', car ? _nwrCarVars(car) : '');
+            }
+            _nwrPaintList();
+            if (_nwr.pn.open) _nwrPaintPn();
+        }
+        function _nwqScrollLane(i) { var ln = _nwrLaneEl(i); if (ln) { try { ln.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} } }
+
+        // ── elenco di sinistra: i trasportatori, ciascuno con le sue tratte ──
+        function _nwqPnItems() {
+            var pn = _nwr.pn, terms = _srchTerms(pn.q), flt = pn.flt || 'all', src = _nwr.all, out = [], i, x;
+            if (flt === 'in') {
+                src = [];
+                _nwr.rows.forEach(function (r) { if (String(r.f || '').trim() || String(r.a || '').trim()) src.push({ t: r.car, f: r.f, a: r.a, p: r.p, n: 0 }); });
+            }
+            for (i = 0; i < src.length; i++) {
+                x = src[i];
+                if (flt === 'out' && _nwrFindLane(x.t, x.f, x.a, x.p || '') >= 0) continue;
+                if (terms.length && !_srchAllIn(_srchNorm(x.t + ' ' + x.f + ' ' + x.a + ' ' + (x.p || '')), terms)) continue;
+                out.push(x);
+            }
+            return out;
+        }
+        function _nwqPnPaint() {
+            if (!_nwr) return;
+            var pn = _nwr.pn, items = _nwqPnItems(), terms = _srchTerms(pn.q), flt = pn.flt || 'all', gs = [], by = {}, i, x, k, h = '', flat = [], pr, g;
+            _nwrPaintPf();
+            for (i = 0; i < items.length; i++) {
+                x = items[i]; k = _srchNorm(x.t);
+                if (!Object.prototype.hasOwnProperty.call(by, k)) { by[k] = { k: k, car: x.t, items: [], use: 0 }; gs.push(by[k]); }
+                by[k].items.push(x); by[k].use += (x.n || 0);
+            }
+            gs.forEach(function (gg) { gg.has = 0; gg.items.forEach(function (it) { if (_nwrFindLane(it.t, it.f, it.a, it.p || '') >= 0) gg.has++; }); });
+            gs.sort(function (a, b) { if ((b.has > 0) !== (a.has > 0)) return b.has > 0 ? 1 : -1; if (b.use !== a.use) return b.use - a.use; return a.car < b.car ? -1 : (a.car > b.car ? 1 : 0); });
+            for (i = 0; i < gs.length; i++) {
+                g = gs[i];
+                var open = pn.ex[g.k];
+                if (open === undefined) open = (terms.length > 0 || flt === 'in' || g.has > 0 || i < 3);
+                var left = g.items.length - g.has;
+                var gc = ''; try { gc = '#' + _xpT(g.car); } catch (eGc) {}
+                h += '<div class="q-lg"' + (gc ? ' style="--gc:' + gc + '"' : '') + '><div class="q-lh"><button type="button" class="q-lcv' + (open ? '' : ' c') + '" data-a="pcx" data-v="' + _escH(g.k) + '" data-o="' + (open ? '1' : '0') + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="' + (open ? 'Chiudi' : 'Apri') + ' le tratte di ' + _escH(g.car) + '" title="' + (open ? 'Chiudi' : 'Apri') + ' l\'elenco">' + _nwrIc('chev', 16) + '</button>'
+                    + '<span class="q-lhn">' + _nwqChip(g.car, g.car) + '<small>' + g.items.length + (g.items.length === 1 ? ' tratta' : ' tratte') + (g.has ? ' · ' + g.has + ' aggiunt' + (g.has === 1 ? 'a' : 'e') : '') + '</small></span>'
+                    + (flt === 'in' ? '' : (left > 0 ? '<button type="button" class="q-la" data-a="padall" data-v="' + _escH(g.car) + '">' + _nwrIc('plus', 15) + (g.has ? 'Aggiungi le altre ' + left : (left === 1 ? 'Aggiungi la tratta' : 'Aggiungi tutte e ' + left)) + '</button>' : '<span class="q-ld">' + _nwrIc('check', 14) + ' Tutte aggiunte</span>')) + '</div>';
+                if (open) g.items.forEach(function (it) {
+                    var ri = _nwrFindLane(it.t, it.f, it.a, it.p || ''), inl = ri >= 0, fl = _nwqLoc(it.f), al = _nwqLoc(it.a);
+                    flat.push(it);
+                    h += '<button type="button" class="q-lr' + (inl ? ' in' : '') + '" style="' + _nwrCarVars(it.t) + '" data-a="proute" data-i="' + (flat.length - 1) + '" title="' + (inl ? 'Già aggiunta: tocca per toglierla (se non ha ancora viaggi)' : 'Aggiungi questa tratta') + '">'
+                        + '<span class="tx"><b>' + _nwqNmH(fl, it.f) + ' <span class="q-ar">→</span> ' + _nwqNmH(al, it.a) + '</b><small>' + _nwqCodesH(fl, al, it.p, ' · ') + '</small></span>'
+                        + (it.n ? '<em>' + it.n + '×</em>' : '') + '<span class="pl">' + _nwrIc(inl ? 'check' : 'plus', 16) + '</span></button>';
+                });
+                h += '</div>';
+            }
+            if (!gs.length) h = '<div class="pl-rn">' + (flt === 'in' ? 'Nessuna tratta ancora aggiunta.' : (flt === 'out' && !terms.length ? 'Tutte le tratte sono già aggiunte.' : 'Nessuna tratta trovata. Usa «Scrivi una tratta nuova…» qui sotto.')) + '</div>';
+            _nwr.pnl = flat;
+            var ps = _nwrEl('nwrPs'); if (ps) ps.textContent = '';
+            pr = _nwrEl('nwrPr');
+            if (pr) { var st0 = pr.scrollTop; pr.innerHTML = h; pr.scrollTop = st0; }
+        }
+        // «Aggiungi le altre N»: tutte le tratte di quel trasportatore (secondo la ricerca) che non sono ancora nella griglia
+        function _nwqAddAll(car) {
+            var items = _nwqPnItems(), ck = _srchNorm(car), added = [], i, x, r;
+            for (i = 0; i < items.length; i++) {
+                x = items[i];
+                if (_srchNorm(x.t) !== ck || _nwrFindLane(x.t, x.f, x.a, x.p || '') >= 0) continue;
+                r = _nwrNewRow(x.t); r.f = x.f || ''; r.a = x.a || ''; r.p = x.p || '';
+                _nwr.rows.push(r); added.push(r);
+            }
+            if (!added.length) return;
+            _nwr.pn.ex[ck] = true;
+            _nwr.act = _nwr.rows.indexOf(added[0]);
+            _nwrPaintPc(); _nwrPaintTot();
+            _nwqScrollLane(_nwr.act);
+            _nwrToast('Aggiunte ' + added.length + (added.length === 1 ? ' tratta' : ' tratte') + ' di ' + car, function () {
+                added.forEach(function (rr) { var ix = _nwr.rows.indexOf(rr); if (ix >= 0 && !rr.slots.length) _nwr.rows.splice(ix, 1); });
+                _nwr.act = null;
+                _nwrPaintPc(); _nwrPaintTot();
+            });
+        }
+
+
         function _nwrActIdx() { return (_nwr && _nwr.act != null && _nwr.rows[_nwr.act]) ? _nwr.act : (_nwr ? _nwr.rows.length - 1 : -1); }
         function _nwrLocName(v) { var s = _srchSplitLoc(String(v || '').trim()); return s.name || String(v || '').trim(); }
         function _nwrTripTx(r, s) { return _nwrSlotLbl(s) + ' · ' + (_nwrLocName(r.f) || '…') + ' → ' + (_nwrLocName(r.a) || '…'); }
@@ -13331,7 +13878,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         function _nwrPaintVw() {
             var el = _nwrEl('nwrVw');
             if (!el || !_nwr) return;
-            if (!_nwrIsPC()) { el.innerHTML = ''; return; }
+            el.innerHTML = ''; return;      // v124: «Righe normali / compatte» non serve più: l'elenco dei viaggi è una tabella
             el.innerHTML = '<span class="vl">Righe</span><div class="nwn-seg" role="group" aria-label="Altezza delle righe">'
                 + '<button type="button" data-a="cmp" data-v="0" class="' + (_nwr.cmp ? '' : 'on') + '" aria-pressed="' + (_nwr.cmp ? 'false' : 'true') + '" title="Righe normali: due righe per viaggio">Normali</button>'
                 + '<button type="button" data-a="cmp" data-v="1" class="' + (_nwr.cmp ? 'on' : '') + '" aria-pressed="' + (_nwr.cmp ? 'true' : 'false') + '" title="Righe compatte: una riga sola per viaggio, per vederne di più">Compatte</button></div>';
@@ -13385,24 +13932,23 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var host = _nwrEl('nwrGrid'), body = _nwrEl('nwrBody'), st;
             if (!host || !_nwr) return;
             st = body ? body.scrollTop : 0;
-            host.innerHTML = _nwrListHtml();
+            host.innerHTML = _nwrIsPC() ? _nwqTableHtml() : _nwrListHtml();
             if (body) body.scrollTop = st;
         }
-        function _nwrPaintPc() {
-            var fx = _nwrEl('nwrFix'), host = _nwrEl('nwrGrid'), body = _nwrEl('nwrBody'), st;
+        function _nwrPaintPc() {      // v124: griglia (in alto, tutte le tratte) + tabella dei viaggi aggiunti (sotto)
+            var fx = _nwrEl('nwrFix'), host = _nwrEl('nwrGrid'), body = _nwrEl('nwrBody'), st, sf;
             if (!host || !_nwr) return;
             _nwrPaintVw();
             if (!_nwr.rows.length) {
                 if (fx) fx.innerHTML = '';
-                host.innerHTML = '<div class="pl-none"><b>Nessuna tratta scelta</b>Scegli una tratta dall\'elenco a sinistra: comparirà qui, con i giorni da toccare.</div>';
+                host.innerHTML = '<div class="pl-none"><b>Nessuna tratta scelta</b>Scegli i trasportatori e le tratte dall\'elenco a sinistra: compariranno qui in una griglia, con i giorni da toccare.</div>';
                 if (_nwr.pn.open) _nwrPaintPn();
                 return;
             }
-            st = body ? body.scrollTop : 0;
-            if (fx) fx.innerHTML = _nwrActHtml() + _nwrNavHtml();
-            host.innerHTML = _nwrListHtml();
+            st = body ? body.scrollTop : 0; sf = fx ? fx.scrollTop : 0;
+            if (fx) { fx.innerHTML = _nwqGridHtml(); fx.scrollTop = sf; }
+            host.innerHTML = _nwqTableHtml();
             if (body) body.scrollTop = st;
-            _nwrSpyNow();
             if (_nwr.pn.open) _nwrPaintPn();
         }
         // il giorno che si sta guardando (in alto nell'elenco) si colora nella barra dei giorni
@@ -13432,7 +13978,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         function _nwrRowFx(i, si, scroll) {
             var body = _nwrEl('nwrBody'), el, q, k;
             if (!body) return;
-            el = body.querySelector('.tb-r[data-i="' + i + '"][data-s="' + si + '"]');
+            el = body.querySelector('.q-t3[data-i="' + i + '"][data-s="' + si + '"], .tb-r[data-i="' + i + '"][data-s="' + si + '"]');
             if (!el) return;
             if (scroll) { try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { try { el.scrollIntoView(false); } catch (e2) {} } }
             q = body.querySelectorAll('.nw-new'); for (k = 0; k < q.length; k++) q[k].classList.remove('nw-new');
@@ -13464,7 +14010,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             _nwr.act = i;
             _nwrPaintPc(); _nwrPaintTot();
             _nwrRowFx(i, si, true);
-            if (focusDay) { var nb = document.querySelector('#nwrFix [data-a="day"][data-d="' + focusDay + '"]'); if (nb) { try { nb.focus(); } catch (e) {} } }
+            if (focusDay) { var nb = document.querySelector('#nwrFix .q-r[data-i="' + i + '"] [data-a="day"][data-d="' + focusDay + '"]'); if (nb) { try { nb.focus(); } catch (e) {} } }
             _nwrToast((verb || 'Aggiunto') + ' · ' + _nwrTripTx(r, slot), function () {
                 var sx = r.slots.indexOf(slot);
                 if (_nwr.rows.indexOf(r) < 0 || sx < 0) return;
@@ -13480,7 +14026,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             if (fx) {
                 var ln = _nwrLaneEl(i), q, k;
                 if (ln) { ln.classList.add('flash'); clearTimeout(_nwrFlRT); _nwrFlRT = setTimeout(function () { var l2 = _nwrLaneEl(i); if (l2) l2.classList.remove('flash'); }, 1400); }
-                q = document.querySelectorAll('#nwrBody .tb-r[data-i="' + i + '"]');
+                q = document.querySelectorAll('#nwrBody .q-t3[data-i="' + i + '"], #nwrBody .tb-r[data-i="' + i + '"]');
                 for (k = 0; k < q.length; k++) q[k].classList.add('nw-new');
                 clearTimeout(_nwrNwT);
                 _nwrNwT = setTimeout(function () { var q2 = document.querySelectorAll('#nwrBody .nw-new'), k2; for (k2 = 0; k2 < q2.length; k2++) q2[k2].classList.remove('nw-new'); }, 3400);
@@ -13667,6 +14213,10 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             }
             if (a === 'proute') { var x = (_nwr.pnl || [])[parseInt(t.getAttribute('data-i'), 10)]; if (x) _nwrPickRoute(x); return; }
             if (a === 'pnew') { _nwrNewLane(); return; }
+            if (a === 'pnewc') { _nwrNewLane(t.getAttribute('data-v') || ''); return; }      // v124: «+ Tratta di CONSAR» nella griglia
+            if (a === 'padall') { _nwqAddAll(t.getAttribute('data-v') || ''); return; }      // v124: «Aggiungi le altre N»
+            if (a === 'pcx') { _nwr.pn.ex[t.getAttribute('data-v') || ''] = t.getAttribute('data-o') !== '1'; _nwrPaintPn(); return; }
+            if (a === 'tfilt') { _nwr.tf = t.getAttribute('data-v') || ''; _nwrPaintList(); return; }
             // ── v111 (PC): elenco per giorno ──
             if (a === 'pflt') { _nwr.pn.flt = t.getAttribute('data-v') || 'all'; _nwrPaintPn(); return; }
             if (a === 'undo') { var uf = _nwr.undo; _nwrToastHide(); if (uf) uf(); return; }
@@ -13692,12 +14242,12 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 _nwrPaintPc();
                 return;
             }
-            var ln = t.closest ? t.closest('.pl-ln, .nw-ac, .tb-r') : null;
+            var ln = t.closest ? t.closest('.pl-ln, .nw-ac, .tb-r, .q-r, .q-t3') : null;
             var i = ln ? parseInt(ln.getAttribute('data-i'), 10) : -1, r = _nwr.rows[i];
             if (!r) return;
             var d = t.getAttribute('data-d'), kb = (t === document.activeElement);
             if (a === 'day') {
-                var ns = { d: d, date: '', st: _nwr.mode };
+                var ns = (d === 'u') ? { d: '', date: '', st: 'w' } : { d: d, date: '', st: _nwr.mode };      // v124: «Da definire» = senza giorno, sempre da confermare
                 r.slots.push(ns);
                 if (pc) _nwrPcAdded(i, r.slots.length - 1, ns, kb ? d : '', 'Aggiunto');
                 else {
@@ -13708,7 +14258,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 return;
             }
             if (a === 'dec') {
-                for (var j = r.slots.length - 1; j >= 0; j--) { if (r.slots[j].d === d) { r.slots.splice(j, 1); break; } }      // toglie l'ultimo aggiunto di quel giorno
+                for (var j = r.slots.length - 1; j >= 0; j--) { if (d === 'u' ? _nwqIsU(r.slots[j]) : r.slots[j].d === d) { r.slots.splice(j, 1); break; } }      // toglie l'ultimo aggiunto di quel giorno
                 _nwrRefCells(i); _nwrPaintTot();
                 if (kb) { var nb2 = ln.querySelector('[data-a="dec"][data-d="' + d + '"]') || ln.querySelector('[data-a="day"][data-d="' + d + '"]'); if (nb2) nb2.focus(); }
                 return;
@@ -13719,6 +14269,10 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                     var xr = ln.querySelector('.pl-xr'); if (xr) xr.innerHTML = '';
                     var tl = ln.querySelector('.pl-tools'); if (tl) tl.innerHTML = _nwrToolsHtml(r);
                     var tb = ln.querySelector('[data-a="xtra"]'); if (tb) tb.focus();
+                    if (pc) {      // v124: chiusi i dettagli, la tratta può aver cambiato trasportatore: si ridisegna la griglia
+                        _nwrPaintPc(); _nwrPaintTot();
+                        var tb2 = document.querySelector('#nwrFix .q-r[data-i="' + i + '"] [data-a="xtra"]'); if (tb2) { try { tb2.focus(); } catch (e8) {} }
+                    }
                 } else {
                     _nwrOpenX(i);
                     if (!_nwrCoarse()) _nwrFocusFirstEmpty(i);
@@ -13739,11 +14293,12 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             }
             var si = parseInt(t.getAttribute('data-s') != null ? t.getAttribute('data-s') : ln.getAttribute('data-s'), 10);
             if (a === 'flip' && r.slots[si]) {
+                if (_nwqIsU(r.slots[si])) return;      // v124: senza giorno resta sempre «da confermare»
                 r.slots[si].st = (r.slots[si].st === 'w') ? 'c' : 'w';
-                if (pc && ln.classList.contains('tb-r')) {
+                if (pc && (ln.classList.contains('tb-r') || ln.classList.contains('q-t3'))) {
                     _nwrPaintPc(); _nwrPaintTot();
                     _nwrRowFx(i, si, false);
-                    if (kb) { var fb = document.querySelector('#nwrBody .tb-r[data-i="' + i + '"][data-s="' + si + '"] [data-a="flip"]'); if (fb) { try { fb.focus(); } catch (e6) {} } }
+                    if (kb) { var fb = document.querySelector('#nwrBody .q-t3[data-i="' + i + '"][data-s="' + si + '"] [data-a="flip"], #nwrBody .tb-r[data-i="' + i + '"][data-s="' + si + '"] [data-a="flip"]'); if (fb) { try { fb.focus(); } catch (e6) {} } }
                 } else { _nwrRefCells(i); _nwrPaintTot(); }
                 return;
             }
@@ -13756,7 +14311,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             }
             if (a === 'unslot' && r.slots[si]) {
                 var gone = r.slots.splice(si, 1)[0];
-                if (pc && ln.classList.contains('tb-r')) {
+                if (pc && (ln.classList.contains('tb-r') || ln.classList.contains('q-t3'))) {
                     _nwrPaintPc(); _nwrPaintTot();
                     _nwrToast('Tolto · ' + _nwrTripTx(r, gone), function () {
                         if (_nwr.rows.indexOf(r) < 0) return;
@@ -13793,7 +14348,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var t = e.target, k = t && t.getAttribute ? t.getAttribute('data-k') : '';
             if (!k || k === 'date') return;
             if (k === 'q') { _nwr.pn.q = t.value; _nwrPaintPn(); return; }
-            var ln = t.closest ? t.closest('.pl-ln, .nw-ac') : null; if (!ln) return;
+            var ln = t.closest ? t.closest('.pl-ln, .nw-ac, .q-r') : null; if (!ln) return;
             var i = parseInt(ln.getAttribute('data-i'), 10), r = _nwr.rows[i]; if (!r) return;
             r[k] = t.value; r.touched = true;
             t.classList.remove('bad');
@@ -13840,7 +14395,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var inp = _nwrAcInp, k = inp.getAttribute('data-k');
             var v = it.getAttribute('data-v') || '';
             _nwrAcHide();
-            var ln = inp.closest ? inp.closest('.pl-ln, .nw-ac') : null; if (!ln) return;
+            var ln = inp.closest ? inp.closest('.pl-ln, .nw-ac, .q-r') : null; if (!ln) return;
             var i = parseInt(ln.getAttribute('data-i'), 10), r = _nwr.rows[i]; if (!r) return;
             r[k] = v; r.touched = true; inp.value = v;
             _nwrRefInfo(i);
@@ -13869,6 +14424,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                     var ln0 = _nwrLaneEl(b0.i);
                     b0.miss.forEach(function (m) { var inp0 = ln0 ? ln0.querySelector('.pl-xr [data-k="' + m + '"]') : null; if (inp0) inp0.classList.add('bad'); });
                     var fi0 = ln0 ? ln0.querySelector('.pl-xr .bad') : null;
+                    if (ln0) { try { ln0.scrollIntoView({ block: 'nearest' }); } catch (e9) {} }
                     if (fi0 && !_nwrCoarse()) fi0.focus();
                     return;
                 }
@@ -13894,7 +14450,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                         prodotto: String(r.p).trim(),
                         note: String(r.note).trim(),
                         ddt: String(r.ddt).trim(),
-                        daConfermare: s.st === 'w',
+                        daConfermare: s.st === 'w' || _nwqIsU(s),
                         confermato: false,
                         data: s.d ? _nwr.dates[s.d] : s.date
                     });
@@ -13922,7 +14478,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 saveNextToLocalStorage();
                 if (currentView === 'next') renderNextView();
             } else {
-                trips.sort(function (a, b) { return new Date(a.data) - new Date(b.data); });
+                trips.sort(_dtCmp);
                 saveToLocalStorage();
                 filteredTrips = trips.slice();
                 filterApply();
@@ -13942,11 +14498,19 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         }
 
         // v89 — "Invia ▾": i viaggi trovati dalla ricerca (settimana mostrata) → testo (formato v87) → mail già scritta / solo copia / per tratta
-        var APP_VERSION = 'v123c';
+        var APP_VERSION = 'v125';
         var _srchSendOpen;
-        function _srchTratteFromTrips(items) {
+        // v124 — interruttore «viaggi da confermare»: 0 = nella mail (come sempre) · 1 = lasciati fuori. Vale per «Invia ▾» e per «Mail della settimana».
+        function _mailSkipW() { return _srchLs('mailSkipW', '') === '1'; }
+        function mailSetSkipW(on) {
+            _srchLsSet('mailSkipW', on ? '1' : '0');
+            try { _pcMailProgRefresh(); } catch (e0) {}
+            if (_mwOpenFlag) { try { _mwRender(true); } catch (e1) {} }
+        }
+        function _srchTratteFromTrips(items, noW) {
             var map = {}, order = [];
             items.forEach(function(t) {
+                if (noW && t.daConfermare) return;
                 var k = _srchRouteKey(t);
                 if (!map[k]) { map[k] = { k: k, f: _srchSplitLoc(t.partenza), c: _srchSplitLoc(t.arrivo), days: {}, daysW: {}, n: 0 }; order.push(k); }
                 var g = map[k], d = t.data ? new Date(t.data + 'T12:00:00') : null;
@@ -13968,9 +14532,11 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var mine = wt.filter(function(t) { return _srchTripPass(t, c); });
             var names = {}; mine.forEach(function(t) { var k = (t.trasportatore || '').trim(); if (k) names[k] = 1; });
             var nk = Object.keys(names), wl = _srchWeekLabel(_srchMonday(wt), '').toLowerCase();
-            var tl = _srchTratteFromTrips(mine);
+            var sk = _mailSkipW(), nWall = mine.filter(function(t) { return !!t.daConfermare; }).length;
+            var mail = sk ? mine.filter(function(t) { return !t.daConfermare; }) : mine;
+            var tl = _srchTratteFromTrips(mail);
             return {
-                n: mine.length,
+                n: mail.length, nAll: mine.length, nWall: nWall, nW: sk ? 0 : nWall, skip: sk,
                 text: _mailFullText(tl),
                 html: _mailFullHtml(tl),
                 week: wl,
@@ -13982,9 +14548,11 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         function _srchSendMenuHtml() {
             var d = _srchSendData(), has = d.n > 0, tOn = !!(_srchPanelOpen && _srchPanelMode === 'tratte');
             return '<button type="button" role="menuitem" id="srchSendMail" class="ssm-it" onclick="srchSendMail()"' + (has ? '' : ' disabled') + '>' + _PCI.mail
-                + '<span><b>Apri la mail con questi viaggi</b><small>' + (has ? 'settimana ' + _escH(d.week) + ' · oggetto e testo già scritti' : 'nessun viaggio in questa settimana') + '</small></span></button>'
+                + '<span><b>Apri la mail con questi viaggi</b><small>' + (has ? 'settimana ' + _escH(d.week) + ' · oggetto e testo già scritti' + (d.nW ? ' · ⚠ ' + d.nW + ' da confermare' : '') : (d.nAll ? 'sono tutti da confermare e lasciati fuori' : 'nessun viaggio in questa settimana')) + '</small></span></button>'
                 + '<button type="button" role="menuitem" id="srchSendCopy" class="ssm-it" onclick="srchSendCopy()"' + (has ? '' : ' disabled') + '>' + _PCI.copy
                 + '<span><b>Copia solo il testo</b><small>' + (has ? 'lo incolli dove vuoi' : 'nessun viaggio in questa settimana') + '</small></span></button>'
+                + (d.nWall ? '<button type="button" role="menuitem" id="srchSendSkipW" class="ssm-it" onclick="srchSendSkipW()">' + _PCI.warn
+                    + '<span><b>Viaggi da confermare: ' + (d.skip ? 'lasciati fuori' : 'nella mail') + '</b><small>' + d.nWall + ' ' + _pv(d.nWall) + ' · tocca per ' + (d.skip ? 'rimetterli' : 'lasciarli fuori') + '</small></span></button>' : '')
                 + '<button type="button" role="menuitem" id="srchSendTratte" class="ssm-it' + (tOn ? ' on' : '') + '" onclick="srchSendTratte()">' + _PCI.route
                 + '<span><b>' + (tOn ? 'Chiudi la schermata per tratta' : 'Vedi per tratta') + '</b><small>la schermata con i giorni</small></span></button>'
                 + '<button type="button" role="menuitem" id="srchSendWeek" class="ssm-it ssm-sep" onclick="srchSendWeek()">' + _PCI.mail
@@ -14021,10 +14589,14 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         document.addEventListener('transitionend', function(e) { try { if (_srchPanelOpen && e.target && e.target.closest && e.target.closest('#srchGroup')) _srchPlacePanel(); } catch (x) {} }, true);
         document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && _srchSendOpen) _srchSendClose(); }, true);
         function srchSendTratte() { _srchSendClose(); srchToggleTratte(); }
+        function srchSendSkipW() {
+            var on = !_mailSkipW(); _srchSendClose(); mailSetSkipW(on);
+            _mailToast(on ? 'Viaggi da confermare: lasciati fuori dalla mail' : 'Viaggi da confermare: di nuovo nella mail', 'success', 3600);
+        }
         function srchSendCopy() {
             var d = _srchSendData(); _srchSendClose();
             if (!d.text) return;
-            var warn = _mailWeekWarn();
+            var warn = _mailWeekWarn(), ww = _mailWarnW(d.nW); if (ww) warn = (warn ? warn + ' ' : '') + ww;
             _srchCopyRich(d.text, d.html, function(ok, kind) {
                 _mailToast(ok ? 'Testo copiato' + (kind === 'rich' ? ' (tratte in grassetto e sottolineate)' : '') + ': incollalo nella mail con Ctrl+V' + (warn ? ' — ' + warn : '') : 'Non sono riuscito a copiare il testo', ok ? 'success' : 'error');
             });
@@ -14037,7 +14609,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         function srchSendMail() {
             var d = _srchSendData(); _srchSendClose();
             if (!d.text) return;
-            _mailOpenFlow(d.text, d.html, d.subject);
+            _mailOpenFlow(d.text, d.html, d.subject, null, d.nW);
         }
         function srchSendWeek() { _srchSendClose(); mwOpen(); }
         // "Aggiorna app": toglie la copia vecchia dell'app tenuta dal browser (service worker + cache) e ricarica. NON tocca i viaggi (localStorage) né Drive.
@@ -14115,17 +14687,22 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 if (!map[k]) { map[k] = { k: k, name: nm, trips: [] }; order.push(k); }
                 map[k].trips.push(t);
             });
+            var sk = _mailSkipW(), skipped = 0;
             var list = order.map(function(k) {
                 var c = map[k];
-                c.n = c.trips.length;
-                c.tratte = _srchTratteFromTrips(c.trips);
+                c.mt = sk ? c.trips.filter(function(t) { return !t.daConfermare; }) : c.trips;      // v124: i viaggi che finiscono davvero nella mail
+                skipped += c.trips.length - c.mt.length;
+                c.n = c.mt.length;
+                c.tratte = _srchTratteFromTrips(c.mt);
                 c.snap = _mwSnap(c.tratte);
                 c.sig = _mwSig(c.snap);
-                c.unconf = c.trips.filter(function(t) { return !!t.daConfermare; }).length;
+                c.unconf = c.mt.filter(function(t) { return !!t.daConfermare; }).length;
                 return c;
             });
+            if (sk) list = list.filter(function(c) { return c.n > 0; });
             list.sort(function(a, b) { return a.name.localeCompare(b.name, 'it', { sensitivity: 'base' }); });
-            list.noCar = noCar;
+            list.noCar = noCar; list.skipped = skipped;
+            list.nWk = wi.wt.filter(function(t) { return !!t.daConfermare; }).length;
             return list;
         }
         function _mwStoreGet() {
@@ -14145,7 +14722,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 var dl = (n[k] || 0) - (o[k] || 0); if (!dl) return;
                 var isW = k.slice(-2) === '~w', kk = isW ? k.slice(0, -2) : k;
                 var d = Number(kk.slice(kk.lastIndexOf('|') + 1)), a = Math.abs(dl);
-                out.push((dl > 0 ? '+' : '−') + a + ' ' + (isW ? 'da confermare' : _pv(a)) + ' ' + (d === -1 ? 'senza data' : _SRCH_DWM[d]) + (nTratte > 1 ? ' (' + lab[k] + ')' : ''));
+                out.push((dl > 0 ? '+' : '−') + a + ' ' + (isW ? 'da confermare' : _pv(a)) + ' ' + (d === -1 ? 'in settimana' : _SRCH_DWM[d]) + (nTratte > 1 ? ' (' + lab[k] + ')' : ''));
             });
             if (!out.length) return 'viaggi cambiati';
             return out.length > 2 ? out.slice(0, 2).join(', ') + ' e altri ' + (out.length - 2) : out.join(', ');
@@ -15165,7 +15742,11 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             if (!M) return;
             for (k in s.xs) { if (s.xs.hasOwnProperty(k) && s.xs[k]) any = true; }
             if (!any) { _mailToast('Scegli almeno un foglio da mettere nel file', 'error'); return; }
-            if (typeof ExcelJS === 'undefined') { _mailToast('Excel non è disponibile in questo momento (serve la connessione). Riprova tra poco.', 'error'); return; }
+            if (typeof ExcelJS === 'undefined') {                                                   // v123d: la libreria si carica al volo
+                try { showStatus('Carico Excel…', 'info'); } catch (e00) {}
+                _libLoad('ExcelJS', function(ok) { if (ok) arcXlGo(); else _mailToast('Excel non è disponibile in questo momento (serve la connessione). Riprova tra poco.', 'error'); });
+                return;
+            }
             try { showStatus('Preparazione Excel...', 'info'); } catch (e0) {}
             var p;
             try { p = _arcXlsx(M); } catch (e1) { console.error('Excel archivio:', e1); _mailToast('Errore Excel: ' + e1.message, 'error'); return; }
@@ -15902,8 +16483,8 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         function _mwMailFor(c, st) {
             var sc = _mwScopeVal(c.k);      // anche se questo trasportatore non è «cambiato»: così, cambiando scheda, si riparte sempre da «solo i nuovi»
             var inc = (st.s === 'changed' && st.add && st.add.n > 0 && sc === 'new');
-            if (inc) return { inc: true, text: _mailIntText(st.add.tratte), html: _mailIntHtml(st.add.tratte), subj: _mailIntSubject(c.name) };
-            return { inc: false, text: _mailFullText(c.tratte), html: _mailFullHtml(c.tratte), subj: _mailSubject(c.name) + (st.s === 'changed' ? ' (aggiornato)' : '') };
+            if (inc) return { inc: true, nW: st.add.nW || 0, text: _mailIntText(st.add.tratte), html: _mailIntHtml(st.add.tratte), subj: _mailIntSubject(c.name) };
+            return { inc: false, nW: c.unconf, text: _mailFullText(c.tratte), html: _mailFullHtml(c.tratte), subj: _mailSubject(c.name) + (st.s === 'changed' ? ' (aggiornato)' : '') };
         }
 
         // ── avviso dopo l'aggiunta di viaggi ──
@@ -15939,6 +16520,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var cnt = {}, out = [], nm = { 1: 'LUN', 2: 'MAR', 3: 'MER', 4: 'GIO', 5: 'VEN', 6: 'SAB', 0: 'DOM' };
             ad.tratte.forEach(function(g) { for (var d in g.days) cnt[d] = (cnt[d] || 0) + g.days[d]; });
             [1, 2, 3, 4, 5, 6, 0].forEach(function(d) { if (cnt[d]) out.push(nm[d] + ' ' + cnt[d]); });
+            if (cnt['-1']) out.push('DA DEFINIRE ' + cnt['-1']);
             return out.join(' · ');
         }
         function _mwRowHtml(h, nx) {
@@ -15952,7 +16534,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 if (!newTrips || !newTrips.length) return;
                 if (currentView !== 'desktop' && document.getElementById('summaryModal')) { _pcMailProgRefresh(); return; }      // sul telefono la riga «da comunicare» è già nel riepilogo
                 var today = _mwTodayIso(), names = {}, any = false;
-                newTrips.forEach(function(t) { var nm = (t.trasportatore || '').trim(); if (nm && (t.data || '') >= today) { names[_srchNorm(nm)] = 1; any = true; } });      // giorni già passati: nessun avviso
+                newTrips.forEach(function(t) { var nm = (t.trasportatore || '').trim(); if (nm && (!t.data || t.data >= today)) { names[_srchNorm(nm)] = 1; any = true; } });      // giorni già passati: nessun avviso
                 _pcMailProgRefresh();
                 if (!any) return;
                 var res = _mwPendingHits(!!toNext, names);
@@ -16002,7 +16584,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         function _mwSummaryRows(newTrips) {
             try {
                 var today = _mwTodayIso(), names = {}, any = false, res;
-                newTrips.forEach(function(t) { var nm = (t.trasportatore || '').trim(); if (nm && (t.data || '') >= today) { names[_srchNorm(nm)] = 1; any = true; } });
+                newTrips.forEach(function(t) { var nm = (t.trasportatore || '').trim(); if (nm && (!t.data || t.data >= today)) { names[_srchNorm(nm)] = 1; any = true; } });
                 if (!any) return '';
                 res = _mwPendingHits(false, names);
                 if (!res.hits.length) res = _mwPendingHits(true, names);
@@ -16171,7 +16753,9 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                     + '<button type="button" class="mw-btn gh" onclick="mwEditReset()">Ripristina i testi standard</button></div></div>';
                 focusId = 'mwTplHead';
             } else if (!cs.length) {
-                body = '<div class="mw-b"><div class="mw-empty">Nessun viaggio con un trasportatore in questa settimana.</div>'
+                var sk0 = _mailSkipW();
+                body = '<div class="mw-b"><div class="mw-empty">' + (cs.skipped ? 'Tutti i viaggi della settimana sono da confermare e li hai lasciati fuori dalla mail.' : 'Nessun viaggio con un trasportatore in questa settimana.') + '</div>'
+                    + (sk0 ? '<div class="mw-ft"><div class="mw-modes" id="mwSkipW" role="group" aria-label="Viaggi da confermare"><span>Viaggi da confermare:</span><button type="button" onclick="mailSetSkipW(false)">Nella mail</button><button type="button" class="on" onclick="mailSetSkipW(true)">Lasciali fuori</button></div></div>' : '')
                     + (cs.noCar ? '<div class="mw-note">' + cs.noCar + ' ' + _pv(cs.noCar) + ' senza trasportatore.</div>' : '') + '</div>';
                 focusId = '';
             } else if (_mwView === 'done') {
@@ -16212,18 +16796,22 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 else btns = '<button type="button" id="mwPri" class="mw-btn pri big" onclick="mwOpenMail()">' + _PCI.mail + ' ' + priLabel + '</button>'
                     + '<button type="button" id="mwDone" class="mw-btn" onclick="mwDone()">✓ Fatto' + (otherPending ? ', prossima ▸' : '') + '</button>'
                     + '<button type="button" id="mwSkip" class="mw-btn gh" onclick="mwNext()">Salta</button>';
-                var mdNow = _mailMode();
+                var mdNow = _mailMode(), sk = _mailSkipW();
                 var foot = '<div class="mw-ft"><div class="mw-modes" id="mwMode" role="group" aria-label="Come arriva il testo nella mail"><span>Testo nella mail:</span>'
                     + '<button type="button" class="' + (mdNow === 'paste' ? 'on' : '') + '" onclick="mailSetMode(\'paste\')" aria-pressed="' + (mdNow === 'paste' ? 'true' : 'false') + '" title="Si apre la mail col solo oggetto; il testo è già copiato con grassetto e sottolineato">in grassetto (incolli tu)</button>'
                     + '<button type="button" class="' + (mdNow === 'body' ? 'on' : '') + '" onclick="mailSetMode(\'body\')" aria-pressed="' + (mdNow === 'body' ? 'true' : 'false') + '" title="Il testo è già dentro la mail, ma senza grassetto né sottolineato">testo semplice (già scritto)</button></div>'
                     + '<button type="button" id="mwEditBtn" class="mw-link" onclick="mwEdit()">✎ Modifica oggetto, saluto e chiusura</button>'
                     + '<span class="mw-ftr">' + (cs.noCar ? cs.noCar + ' ' + _pv(cs.noCar) + ' senza trasportatore: non compaiono qui' : '') + '</span></div>';
+                var skN = c.trips.length - c.mt.length, wbox = '';
+                if (!mf.inc && sk && skN > 0) wbox = _mwWarnBox(skN + ' ' + _pv(skN) + ' da confermare ' + (skN === 1 ? 'lasciato fuori' : 'lasciati fuori') + ' da questa mail.', sk);
+                else if (mf.nW > 0) wbox = _mwWarnBox(_mailWarnW(mf.nW), sk);
                 var hintDef = mdNow === 'body'
                     ? '«' + priLabel + '» apre la posta con oggetto e testo già scritti: controlla, invia, poi torna qui e premi «Fatto».'
                     : '«' + priLabel + '» copia il testo in grassetto e apre la posta: nella mail ' + _mailPasteHow() + ', invia, poi torna qui e premi «Fatto».';
                 h = h.replace('<button type="button" class="mw-x"', '<span class="mw-prog" id="mwProg"><i><b style="width:' + Math.round(100 * nSent / cs.length) + '%"></b></i>' + nSent + ' di ' + cs.length + ' mandate</span><button type="button" class="mw-x"');
                 body = '<div class="mw-main"><div class="mw-rail" id="mwDots" role="list" aria-label="Trasportatori">' + rail + '</div><div class="mw-pane">'
                     + (warn ? '<div class="mw-warn" id="mwWarn"><span class="mw-ic">⚠</span> ' + _escH(warn) + ' Puoi cambiarlo con ✎ in fondo.</div>' : '')
+                    + wbox
                     + '<div class="mw-hero" style="' + mcOf(c.name) + '">'
                     +   '<button type="button" class="mw-nav" id="mwPrevBtn" onclick="mwPrev()" aria-label="Precedente" title="Precedente (←)">‹</button>'
                     +   '<div class="mw-hmid"><div class="mw-name" id="mwName">' + _mwNameHtml(c.name) + '</div>'
@@ -16638,7 +17226,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var out = [];
             [1, 2, 3, 4, 5, 6, 0, -1].forEach(function(d) {
                 var n = g.days[d]; if (!n) return;
-                out.push(n + ' ' + _pv(n) + ' ' + (d === -1 ? 'senza data' : _SRCH_DWS[d]));
+                out.push(n + ' ' + _pv(n) + ' ' + (d === -1 ? 'da definire' : _SRCH_DWS[d]));
             });
             return out.join('  +  ');
         }
@@ -16649,7 +17237,8 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var out = [];
             [1, 2, 3, 4, 5, 6, 0, -1].forEach(function(d) {
                 var n = g.days[d]; if (!n) return;
-                var w = (g.daysW && g.daysW[d]) || 0, c = n - w, lab = (d === -1 ? '(data da definire)' : _SRCH_DWM[d]);
+                if (d === -1) { out.push('N. ' + n + ' ' + _pv(n) + ' in settimana'); return; }      // v124: viaggi senza giorno → una sola riga, senza «(da confermare)»
+                var w = (g.daysW && g.daysW[d]) || 0, c = n - w, lab = _SRCH_DWM[d];
                 if (c > 0) out.push('N. ' + c + ' ' + _pv(c) + ' ' + lab);
                 if (w > 0) out.push('N. ' + w + ' ' + _pv(w) + ' ' + lab + ' ' + (html ? '<b><u>(da confermare)</u></b>' : '(da confermare)'));
             });
@@ -16741,8 +17330,16 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         function _mailMode() { return _srchLs('mailMode2', '') === 'body' ? 'body' : 'paste'; }
         function _mailPasteHow() { return currentView === 'desktop' ? 'premi Ctrl+V' : 'tieni premuto nel testo e scegli «Incolla»'; }
         function mailSetMode(m) { _srchLsSet('mailMode2', m === 'paste' ? 'paste' : 'body'); if (_mwOpenFlag) _mwRender(true); }
-        function _mailOpenFlow(text, html, subject, after) {
-            var warn = _mailWeekWarn(), w = warn ? ' — ' + warn : '';
+        function _mwWarnBox(txt, sk) {
+            return '<div class="mw-warn mw-wrow" id="mwWarnW"><span><span class="mw-ic">⚠</span> ' + _escH(txt) + '</span>'
+                + '<div class="mw-modes" id="mwSkipW" role="group" aria-label="Viaggi da confermare">'
+                + '<button type="button" class="' + (!sk ? 'on' : '') + '" onclick="mailSetSkipW(false)" aria-pressed="' + (!sk ? 'true' : 'false') + '" title="Compaiono nella mail con «(da confermare)»; i viaggi senza giorno come «N. X viaggi in settimana»">Nella mail</button>'
+                + '<button type="button" class="' + (sk ? 'on' : '') + '" onclick="mailSetSkipW(true)" aria-pressed="' + (sk ? 'true' : 'false') + '" title="Non compaiono nella mail">Lasciali fuori</button></div></div>';
+        }
+        function _mailWarnW(nW) { return nW > 0 ? 'In questa mail ci sono ' + nW + (nW === 1 ? ' viaggio da confermare.' : ' viaggi da confermare.') : ''; }
+        function _mailOpenFlow(text, html, subject, after, nW) {
+            var warn = _mailWeekWarn(), ww = _mailWarnW(nW || 0); if (ww) warn = (warn ? warn + ' ' : '') + ww;
+            var w = warn ? ' — ' + warn : '';
             var full = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text.replace(/\n/g, '\r\n'));
             var fits = full.length <= 1900, inline = (_mailMode() === 'body');
             _srchCopyRich(text, html, function(ok, kind) {
@@ -17205,7 +17802,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 if ((t.data || '') !== last) {
                     last = t.data || ''; n = byDay[last]; p = pend[last] || 0;
                     rows += '<tr class="day"><td colspan="10" style="background:#' + chip.bg + ';color:#' + chip.tx + ';border-top:2px solid #' + stripe + '"><b style="background:#' + stripe + '"></b>'
-                        + (d ? DN[dow] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) : 'SENZA DATA')
+                        + (d ? DN[dow] + ' ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) : 'DA DEFINIRE')
                         + '<u style="border-color:#' + stripe + '">' + n + (n === 1 ? ' viaggio' : ' viaggi') + '</u>' + (p ? '<s>' + p + ' da confermare</s>' : '') + '</td></tr>';
                 }
                 rows += '<tr' + (t.daConfermare ? ' class="w"' : '') + '><td class="d">' + (d ? _xlsFmtDate(t.data) : '') + '</td>'
@@ -17528,8 +18125,10 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
 
             // Modalità settimana prossima
             if (typeof _pcWeekMode !== 'undefined' && _pcWeekMode === 'next') {
-                if (tripsNext.length > 0) {
-                    var ref = new Date(tripsNext[0].data + 'T12:00:00');
+                var refT = null, rj;
+                for (rj = 0; rj < tripsNext.length; rj++) { if (tripsNext[rj] && tripsNext[rj].data && !isNaN(new Date(tripsNext[rj].data + 'T12:00:00').getTime())) { refT = tripsNext[rj]; break; } }
+                if (refT) {
+                    var ref = new Date(refT.data + 'T12:00:00');
                     return getTargetDay(getMondayOf(ref), target);
                 }
                 // Fallback: lunedì della prossima settimana calendariale
@@ -18066,13 +18665,13 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 // Mantiene "confermato" del viaggio originale — il modale non lo espone come campo
                 updatedTrip.confermato = tripsNext[nextIdx] ? tripsNext[nextIdx].confermato : false;
                 tripsNext[nextIdx] = updatedTrip;
-                tripsNext.sort(function(a,b){ return new Date(a.data) - new Date(b.data); });
+                tripsNext.sort(_dtCmp);
                 saveNextToLocalStorage();
                 renderNextView();
             } else if (editingIndex !== null) {
                 updatedTrip.confermato = trips[editingIndex] ? trips[editingIndex].confermato : false;
                 trips[editingIndex] = updatedTrip;
-                trips.sort((a, b) => new Date(a.data) - new Date(b.data));
+                trips.sort(_dtCmp);
                 saveToLocalStorage();
                 filteredTrips = [...trips];
                 filterApply();
@@ -18250,8 +18849,13 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
 
         async function _buildAndDownloadExcel(tripsData, title, filenameSuffix, opts) {
             try {
+                if (typeof ExcelJS === 'undefined') {                                               // v123d: la libreria si carica al volo
+                    showStatus('Carico Excel…', 'info');
+                    await new Promise(function(res) { _libLoad('ExcelJS', res); });
+                    if (typeof ExcelJS === 'undefined') { showStatus('⚠️ Excel non disponibile in questo momento (serve la connessione). Riprova tra poco.', 'warning'); return; }
+                }
                 showStatus('Preparazione Excel...', 'info');
-                const sorted = [...tripsData].sort((a,b) => new Date(a.data) - new Date(b.data));
+                const sorted = [...tripsData].sort(_dtCmp);
 
                 const wb = new ExcelJS.Workbook();
                 wb.creator = 'Planning Viaggi';
@@ -18363,7 +18967,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                         br.getCell(1).fill = solid(stripe);
                         const bc = br.getCell(2);
                         const n = byDay[lastDay], p = pendByDay[lastDay] || 0;
-                        let txt = d ? (DAYNAMES[dow] + ' ' + String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0')) : 'SENZA DATA';
+                        let txt = d ? (DAYNAMES[dow] + ' ' + String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0')) : 'DA DEFINIRE';
                         txt += '      ' + n + (n === 1 ? ' viaggio' : ' viaggi') + (p ? '     ·     ' + p + ' da confermare' : '');
                         br.getCell(2).border = { top:{style:'medium', color:{argb:stripe}} };
                         bc.value = txt;
@@ -18567,6 +19171,11 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 showStatus('⚠️ Usa un file .xlsx o .xls', 'info');
                 return;
             }
+            if (typeof XLSX === 'undefined') {                                                      // v123d: la libreria si carica al volo
+                showStatus('Carico il lettore Excel…', 'info');
+                _libLoad('XLSX', function(ok) { if (ok) importaExcel(file); else showStatus('⚠️ Lettore Excel non disponibile (serve la connessione). Riprova tra poco.', 'warning'); });
+                return;
+            }
 
             const reader = new FileReader();
             reader.onload = function(evt) {
@@ -18752,7 +19361,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                     }
 
                     // 8. Salva e aggiorna UI
-                    trips.sort((a, b) => new Date(a.data) - new Date(b.data));
+                    trips.sort(_dtCmp);
                     saveToLocalStorage();
 
                     // Reset filtri per mostrare tutti i viaggi importati
@@ -19122,6 +19731,45 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             btn.innerHTML = _HDR_ICO[kind] + '<span class="hb-lbl">' + label + '</span>';
             btn.classList.remove('on', 'saving', 'saved', 'err');
             if (state) btn.classList.add(state);
+            if (btn.id === 'syncBtn') { try { _drvMirror(); } catch (eDm) {} }
+        }
+        // v124 — pulsante «Drive» del telefono: ricalca lo stato di #syncBtn e apre il pannello con le due scelte
+        function _drvMirror() {
+            var d = document.getElementById('drvBtn'), s = document.getElementById('syncBtn'), k = ['on', 'saving', 'saved', 'err'], i;
+            if (!d || !s) return;
+            for (i = 0; i < k.length; i++) { if (s.classList.contains(k[i])) d.classList.add(k[i]); else d.classList.remove(k[i]); }
+        }
+        var _drvKeyH = null;
+        function drvSheetClose() {
+            var o = document.getElementById('drvSheet');
+            if (o && o.parentNode) o.parentNode.removeChild(o);
+            if (_drvKeyH) { document.removeEventListener('keydown', _drvKeyH, true); _drvKeyH = null; }
+        }
+        function drvSheetOpen() {
+            var tx = document.getElementById('driveStatusText'), b = document.getElementById('drvBtn'), on = !!(b && (b.classList.contains('on') || b.classList.contains('saved') || b.classList.contains('saving')));
+            var st = tx ? String(tx.textContent || '').trim() : '', o, UP, DN;
+            drvSheetClose();
+            UP = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="M7.5 9.5 12 5l4.5 4.5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
+            DN = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
+            o = document.createElement('div');
+            o.id = 'drvSheet'; o.className = 'drv-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Drive');
+            o.innerHTML = '<div class="drv-sh"><div class="drv-hd"><h3>Drive</h3><button type="button" class="drv-x" data-drv="x" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
+                + (st ? '<div class="drv-st' + (on ? ' on' : '') + '"><i></i><span>' + _escH(st) + '</span></div>' : '')
+                + '<button type="button" class="drv-o s" data-drv="save"><i>' + UP + '</i><span><b>Salva su Drive</b><small>Manda a Drive i viaggi di questo telefono.</small></span></button>'
+                + '<button type="button" class="drv-o l" data-drv="load"><i>' + DN + '</i><span><b>Scarica da Drive</b><small>Prendi i viaggi dall\'altro dispositivo. Non cancella niente di quello che hai qui.</small></span></button></div>';
+            o.addEventListener('click', function (e) {
+                var t = e.target, a = (t && t.closest) ? t.closest('[data-drv]') : null, v = a ? a.getAttribute('data-drv') : '';
+                if (t === o || v === 'x') { drvSheetClose(); return; }
+                if (v === 'save') { drvSheetClose(); driveSync(); return; }
+                if (v === 'load') { drvSheetClose(); driveLoad(); return; }
+            });
+            document.body.appendChild(o);
+            _drvKeyH = function (e) {
+                if (!document.getElementById('drvSheet')) { document.removeEventListener('keydown', _drvKeyH, true); _drvKeyH = null; return; }
+                if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); drvSheetClose(); }
+            };
+            document.addEventListener('keydown', _drvKeyH, true);
+            var f = o.querySelector('.drv-o'); if (f) { try { f.focus(); } catch (eF) {} }
         }
 
         // Aggiorna UI pulsanti Drive (mobile + desktop)
@@ -20463,7 +21111,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 if (trips.length > 0) {
                     var arch2 = JSON.parse(localStorage.getItem('weekArchive') || '[]');
                     arch2.push({title: weekTitle || 'Settimana', trips: JSON.parse(JSON.stringify(trips)), archivedAt: new Date().toISOString()});
-                    localStorage.setItem('weekArchive', JSON.stringify(arch2));
+                    try { localStorage.setItem('weekArchive', JSON.stringify(arch2)); } catch (eAr) { try { _storageWarn(eAr); } catch (eAw) {} return; }      // v124: senza archivio non si toglie niente
                 }
                 trips = copied;
                 saveToLocalStorage();
@@ -21094,6 +21742,8 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         document.documentElement.setAttribute('data-pcrail', pcRailOpen() ? '1' : '0');
         pcRailBuild();
     })();
+    // v123d: avvio dell'app a pagina pronta (non più in window.onload: quello aspettava anche le librerie da rete)
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _appBoot); else _appBoot();
     </script>
 </body>
 </html>
