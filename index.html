@@ -1897,6 +1897,7 @@
         /* barra: periodo + ricerca + filtri */
         .arc-tb { flex:none; position:relative; z-index:6; margin:20px 30px 18px; background:var(--surface-2); border:1px solid var(--border); border-radius:22px; box-shadow:0 10px 28px rgba(var(--veil-rgb),.08); }
         .arc-ctl { display:flex; align-items:center; gap:16px; padding:16px 20px; flex-wrap:wrap; }
+        .arc-cnt { display:none; }
         .arc-seg { display:inline-flex; background:rgba(var(--veil-rgb),.08); border:0; border-radius:14px; padding:4px; gap:2px; flex:none; }
         .arc-seg button { border:0; background:none; padding:9px 19px; border-radius:11px; font-weight:700; font-size:14.5px; color:var(--text-soft); white-space:nowrap; }
         .arc-seg button:hover { background:rgba(var(--veil-rgb),.08); color:var(--text); }
@@ -2103,11 +2104,57 @@
             .arc-foot { padding:10px 12px; }
             .arc-foot .arc-note { display:none; }
             .arc-foot .arc-btn { padding:11px 16px; flex:1; justify-content:center; }
-            .arc-tbl .hs, .arc-tbl th.hs { display:none; }
-            .arc-tw { overflow-x:auto; }
-            .arc-tbl td.arc-xc, .arc-tbl th.arc-xh { position:sticky; right:0; background:var(--surface-2); box-shadow:-10px 0 10px -10px rgba(var(--shade-rgb),.45); padding-right:6px; }
-            .arc-tbl th.arc-xh { background:var(--pchead); z-index:2; }
+            /* v136 — elenco a SCHEDE su telefono: una scheda per viaggio, tutto il testo visibile (niente più tabella larga che scorre di lato) */
+            .arc-tw { overflow:visible; background:none; border:0; border-radius:0; box-shadow:none; }
+            .arc-tbl, .arc-tbl thead, .arc-tbl tbody, .arc-tbl thead tr { display:block; }
+            .arc-tbl thead th { display:none; position:static; }
+            .arc-tbl thead th:first-child { display:block; padding:4px 6px 10px; background:none; border:0; }
+            .arc-tbl tbody tr { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:12px; row-gap:6px; align-items:center; margin:0 0 10px; padding:12px 8px 12px 18px; border:1px solid var(--border); border-radius:14px; background:var(--surface-2); overflow:hidden; }
+            .arc-tbl tbody tr::before { content:''; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--dc,transparent); }
+            .arc-tbl tbody td { display:block; min-width:0; padding:0; border:0; }
+            .arc-tbl tbody td.d { grid-column:1; grid-row:1; box-shadow:none; font-size:15px; }
+            .arc-tbl tbody td:nth-child(2) { grid-column:2; grid-row:1; justify-self:start; }
+            .arc-tbl tbody td.arc-xc { grid-column:3; grid-row:1; position:static; background:none; box-shadow:none; padding:0; width:auto; text-align:right; }
+            .arc-tbl tbody td:nth-child(3), .arc-tbl tbody td:nth-child(4), .arc-tbl tbody td:nth-child(5), .arc-tbl tbody td.hs { grid-column:1 / -1; display:flex; align-items:baseline; flex-wrap:wrap; column-gap:7px; overflow-wrap:anywhere; }
+            .arc-tbl tbody td.hs { max-width:none; white-space:normal; overflow:visible; text-overflow:clip; font-size:13px; }
+            .arc-tbl tbody td.hs:empty { display:none; }
+            .arc-tbl tbody td:nth-child(3)::before, .arc-tbl tbody td:nth-child(4)::before, .arc-tbl tbody td:nth-child(5)::before, .arc-tbl tbody td.hs::before { flex:0 0 74px; font-family:'Outfit',sans-serif; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--text-soft); }
+            .arc-tbl tbody td:nth-child(3)::before { content:'Fornitore'; }
+            .arc-tbl tbody td:nth-child(4)::before { content:'Cliente'; }
+            .arc-tbl tbody td:nth-child(5)::before { content:'Prodotto'; }
+            .arc-tbl tbody td:nth-child(5) { font-weight:700; font-size:15px; }
+            .arc-tbl tbody td.hs.mono::before { content:'DDT'; }
+            .arc-tbl tbody td.hs.nt::before { content:'Note'; }
+            .arc-tbl tbody td .arc-ln { display:inline-flex; align-items:center; gap:6px; }
+            .arc-tbl tbody td b { font-weight:700; font-size:14.5px; }
+            .arc-tbl tbody td em { margin-left:0; }
             .arc-pop { width:min(360px,calc(100% - 16px)); }
+            /* v137 — testata più bassa (Fil: «è tutto molto compresso»); la barra dei comandi di Statistiche scorre via col grafico */
+            .arc-head { padding:8px 12px 10px; gap:8px; }
+            .arc-head .arc-logo { width:36px; height:36px; border-radius:11px; padding:8px; }
+            .arc-head .arc-title { font-size:19px; line-height:1.1; }
+            .arc-head .arc-sub { font-size:11.5px; margin-top:1px; }
+            .arc-head .arc-btn, .arc-head .arc-x { width:36px; height:36px; border-radius:11px; }
+            .arc-vsw { margin:0; padding:3px; border-radius:14px; }
+            .arc-vsw button { padding:7px 6px; font-size:14px; }
+            .arc-panel.tbs .arc-pills { display:none; }
+            .arc-panel.tbs .arc-tb { margin:8px 0 10px; border-radius:16px; }
+            .arc-panel.tbs .arc-ctl { padding:8px 8px 6px; gap:6px; flex-wrap:wrap; }
+            .arc-panel.tbs .arc-seg { display:flex; overflow-x:auto; width:100%; gap:2px; padding:3px; scrollbar-width:none; }
+            .arc-panel.tbs .arc-seg::-webkit-scrollbar { display:none; }
+            .arc-panel.tbs .arc-seg button { flex:1 0 auto; padding:7px 6px; font-size:13px; }
+            .arc-panel.tbs .arc-nav { flex:1; min-width:0; padding:3px; }
+            .arc-panel.tbs .arc-nav button { width:32px; height:32px; }
+            .arc-panel.tbs .arc-nl { font-size:14.5px; }
+            .arc-panel.tbs .arc-dates { flex:1; min-width:0; }
+            .arc-panel.tbs .arc-cnt { display:inline-flex; align-items:baseline; gap:5px; flex:none; padding:6px 12px; border-radius:999px; background:rgba(var(--ar-acc-rgb),.18); border:1px solid rgba(var(--ar-acc-rgb),.45); font-size:12.5px; font-weight:700; white-space:nowrap; }
+            .arc-panel.tbs .arc-cnt b { font-size:17px; font-weight:800; }
+            .arc-panel.tbs .arc-flt { padding:8px 8px 10px; gap:8px; }
+            .arc-panel.tbs .arc-sb { padding:7px 14px 7px 12px; }
+            .arc-panel.tbs .arc-sb input { font-size:14.5px; }
+            .arc-panel.tbs .arc-fr { padding-bottom:0; }
+            .arc-panel.tbs .arc-chip:not(.on) { padding:3px 12px 3px 4px; }
+            .arc-panel.tbs .arc-chip .arc-cm { padding-top:3px; padding-bottom:3px; }
         }
         @media print { .arc-ov { display:none !important; } }
 
@@ -6063,6 +6110,8 @@
             body:not(.desktop-view-active) .ic.c-pr {--tc:150,162,182;}
             html[data-theme="light"] body:not(.desktop-view-active) .ic.c-pr {--tc:84,96,118;}
             body:not(.desktop-view-active) .ic {font-size:10.5px;}
+            /* v136 — schermi stretti (320 px): le 6 icone degli strumenti non allargano più la pagina (prima sbordava di 3 px) */
+            @media (max-width:340px){ body:not(.desktop-view-active) .ic-row {grid-template-columns:repeat(6,minmax(0,1fr)); gap:2px; padding-left:2px; padding-right:2px;} body:not(.desktop-view-active) .ic {min-width:0; font-size:9px; letter-spacing:-.01em;} }
             body:not(.desktop-view-active) .ic.c-nw {--tc:var(--tcn);}
             body:not(.desktop-view-active) .ic.c-ar {--tc:var(--tca);}
             body:not(.desktop-view-active) .del-link {display:flex; align-items:center; justify-content:center; gap:6px; margin:12px auto 2px; padding:8px 12px; background:none; border:0; color:rgb(var(--dlc)); font:700 12px 'Outfit',sans-serif; cursor:pointer;}
@@ -14660,7 +14709,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         }
 
         // v89 — "Invia ▾": i viaggi trovati dalla ricerca (settimana mostrata) → testo (formato v87) → mail già scritta / solo copia / per tratta
-        var APP_VERSION = 'v135';
+        var APP_VERSION = 'v137';
         var _srchSendOpen;
         // v124 — interruttore «viaggi da confermare»: 0 = nella mail (come sempre) · 1 = lasciati fuori. Vale per «Invia ▾» e per «Mail della settimana».
         function _mailSkipW() { return _srchLs('mailSkipW', '') === '1'; }
@@ -15288,6 +15337,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             var s = _arcS, h = '<div class="arc-seg" role="group" aria-label="Periodo">', i, nav = '', today = _arcIso(new Date()), isCur;
             for (i = 0; i < _ARC_MODES.length; i++) h += '<button type="button" data-a="mode" data-v="' + _ARC_MODES[i][0] + '" class="' + (s.mode === _ARC_MODES[i][0] ? 'on' : '') + '">' + _ARC_MODES[i][1] + '</button>';
             h += '</div>';
+            var _cn = '<span class="arc-cnt"><b>' + _arcNum(M.n) + '</b>' + (M.n === 1 ? 'viaggio' : 'viaggi') + (_arcFiltActive() ? ' <small>su ' + _arcNum(M.nAll) + '</small>' : '') + '</span>';
             if (s.mode === 'date') {
                 nav = '<div class="arc-dates"><label>Dal <input type="date" id="arcFrom" value="' + M.rg.from + '"></label><label>al <input type="date" id="arcTo" value="' + M.rg.to + '"></label></div>';
             } else if (s.mode === 'tutto') {
@@ -15297,7 +15347,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                 nav = '<div class="arc-nav"><button type="button" data-a="prev" aria-label="Periodo precedente">‹</button><span class="arc-nl">' + _escH(M.rg.label) + '</span><button type="button" data-a="next" aria-label="Periodo successivo">›</button></div>'
                     + (isCur ? '' : '<button type="button" class="arc-link" data-a="today">Oggi</button>');
             }
-            return h + nav;
+            return h + nav + _cn;
         }
         function _arcPopListHtml() {
             var s = _arcS, dim = s.menu, items = _arcFacet(dim), q = _srchNorm(s.mq), h = '', i, it, shown = 0, sel;
@@ -16208,7 +16258,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
             yr = M.rg.from.slice(0, 4) !== M.rg.to.slice(0, 4);
             for (i = 0; i < a.length; i++) {
                 o = a[i]; t = o.t;
-                rows += '<tr><td class="d" style="--dc:' + _arcDayInk(o.d) + '">' + _arcDateCell(o.d, yr) + (t.daConfermare ? ' <span class="wrn" title="Da confermare">⚠</span>' : '') + '</td><td>' + _arcPill(o.c) + '</td><td>' + _arcLocD(o.f) + '</td><td>' + _arcLocD(o.k) + '</td><td>' + _escH(o.p) + '</td>'
+                rows += '<tr style="--dc:' + _arcDayInk(o.d) + '"><td class="d">' + _arcDateCell(o.d, yr) + (t.daConfermare ? ' <span class="wrn" title="Da confermare">⚠</span>' : '') + '</td><td>' + _arcPill(o.c) + '</td><td>' + _arcLocD(o.f) + '</td><td>' + _arcLocD(o.k) + '</td><td>' + _escH(o.p) + '</td>'
                     + '<td class="hs mono">' + _escH(t.ddt || '') + '</td><td class="hs nt" title="' + _escH(t.note || '') + '">' + _escH(t.note || '') + '</td><td class="arc-xc">' + _arcDelBtn(o) + '</td></tr>';
             }
             h = '<div class="arc-tw"><table class="arc-tbl"><thead><tr><th><button type="button" class="arc-th" data-a="sort">Data ' + (s.desc ? '▾' : '▴') + '</button></th><th>Trasportatore</th><th>Fornitore</th><th>Cliente</th><th>Prodotto</th><th class="hs">DDT</th><th class="hs">Note</th><th class="arc-xh"></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
@@ -16255,15 +16305,29 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         function _arcFileName(M) { return 'Database_Viaggi_' + M.rg.file + (_arcFiltActive() ? '_filtrato' : '') + '.xlsx'; }
 
         // ── rendering ──
+        // ═══ v137 — Statistiche su telefono: testata compatta e comandi che scorrono via insieme al grafico ═══
+        var _arcPh = null;
+        function _arcIsPhone() { try { return !!(window.matchMedia && window.matchMedia('(max-width: 900px)').matches); } catch (e) { return false; } }
+        function _arcSegCenter(box) {
+            var sg = box.querySelector('.arc-seg'), on = sg ? sg.querySelector('.on') : null, d;
+            if (!sg || !on || sg.scrollWidth <= sg.clientWidth) return;
+            d = on.getBoundingClientRect().left - sg.getBoundingClientRect().left + sg.scrollLeft;
+            sg.scrollLeft = Math.max(0, d - (sg.clientWidth - on.offsetWidth) / 2);
+        }
+        window.addEventListener('resize', function () { if (document.getElementById('arcPanel') && _arcS && _arcIsPhone() !== _arcPh) _arcRender(); });
         function _arcRender() {
             var box = document.getElementById('arcPanel'); if (!box) return;
             var bodyEl = document.getElementById('arcBody'), st = bodyEl ? bodyEl.scrollTop : 0, M;
             _arcInkC = {}; _avTcC = {}; _avO = { print: false, cap: 6, ch: 190 }; M = _arcCompute(); _arcM = M;
-            box.className = 'arc-panel' + (_arcS.list && !_arcS.drill ? ' cerca' : '');
+            var ph = _arcIsPhone(), tbs = ph && !_arcS.list, tbH = '';
+            _arcPh = ph;
+            box.className = 'arc-panel' + (_arcS.list && !_arcS.drill ? ' cerca' : '') + (tbs ? ' tbs' : '');
+            if (!_arcS.list) tbH = '<div class="arc-tb"><div class="arc-ctl" id="arcCtl">' + _arcCtlHtml(M) + '</div><div class="arc-flt" id="arcFlt">' + _arcFltHtml(M) + '</div></div>';
             box.innerHTML = _arcHeadHtml(M) + (_arcS.list ? (_arcS.drill ? _arcSumHtml(M) : '') + '<div class="arc-tb l"><div class="arc-flt" id="arcFlt">' + _arcFltHtml(M) + '</div></div>'
-                : '<div class="arc-tb"><div class="arc-ctl" id="arcCtl">' + _arcCtlHtml(M) + '</div><div class="arc-flt" id="arcFlt">' + _arcFltHtml(M) + '</div></div>')
-                + '<div class="arc-body" id="arcBody">' + (_arcS.list && !_arcS.drill && M.n ? _arcFindHtml(M) : '') + _arcBodyHtml(M) + '</div><div class="arc-foot" id="arcFoot">' + _arcFootHtml(M) + '</div>';
+                : (tbs ? '' : tbH))
+                + '<div class="arc-body" id="arcBody">' + (tbs ? tbH : '') + (_arcS.list && !_arcS.drill && M.n ? _arcFindHtml(M) : '') + _arcBodyHtml(M) + '</div><div class="arc-foot" id="arcFoot">' + _arcFootHtml(M) + '</div>';
             var nb = document.getElementById('arcBody'); if (nb) nb.scrollTop = st;
+            if (tbs) _arcSegCenter(box);
             _arcXlSync(M);
             _arcDelSync();
             _arcPlacePop();
