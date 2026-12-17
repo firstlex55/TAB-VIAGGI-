@@ -30,8 +30,8 @@
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"></noscript>
     <!-- v123d: xlsx / exceljs / Google NON sono più nell'<head>: si caricano in background DOPO l'avvio (o al primo uso). Prima l'app aspettava che finissero di scaricare (window.onload) e con la rete lenta restava nera. -->
     <style>
         * {
@@ -6291,6 +6291,142 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
 .tb-c .tb-day { padding:6px 14px; }
 .tb-c .tb-chip { height:20px; font-size:10px; padding:0 7px; }
 </style>
+<style id="v139css">
+/* ═══ v139 — telefono: Rapida premium (barra del giorno + schede) e barra in basso con «Altro» ═══ */
+:root { --rp-chip:rgba(255,255,255,.08); --rp-chip-bd:rgba(255,255,255,.15); --rp-or:#ee7447; --rp-or-ink:#2f1409; --rp-or-tx:#f08a60; --rp-navy:#0a1633; --rp-cream:#f2eee5;
+        --rp-bar-bg:#2f3136; --rp-bar-bd:rgba(255,255,255,.075); --rp-bar-ic:#8d8f96; --rp-bar-on:#74adf7; --rp-bar-onbg:rgba(96,165,250,.15);
+        --rp-card:#2b2d32; --rp-card-bd:rgba(255,255,255,.07); --rp-tile:#2b2d32; --rp-num:#e3dfd5; --rp-dim:#9a9a94; --rp-prod:#c4c6cc; --rp-prod-ic:#a2a4ab;
+        --rp-yel:#e7bd45; --rp-yel-ink:#3a2a00; --rp-bdg:#25272b; --rp-seam:#25272b; }
+html[data-theme="light"] { --rp-chip:rgba(0,0,0,.055); --rp-chip-bd:rgba(0,0,0,.17); --rp-or:#e0653a; --rp-or-ink:#fff7f0; --rp-or-tx:#c8522c;
+        --rp-bar-bg:#f4f2ee; --rp-bar-bd:rgba(0,0,0,.09); --rp-bar-ic:#6c6c64; --rp-bar-on:#2a64b8; --rp-bar-onbg:rgba(42,100,184,.12);
+        --rp-card:#faf8f4; --rp-card-bd:rgba(0,0,0,.09); --rp-tile:#faf8f4; --rp-num:#2f2f2c; --rp-dim:#6f6f68; --rp-prod:#5d5f66; --rp-prod-ic:#80828a;
+        --rp-yel:#c99a12; --rp-yel-ink:#fff; --rp-bdg:#e8e6e2; --rp-seam:#e8e6e2; }
+
+/* ── barra in basso: fascia piatta, senza pulsante galleggiante ── */
+body:not(.desktop-view-active) .mobile-bottom-nav.rp138 { left:0 !important; right:0 !important; bottom:0 !important; height:calc(64px + env(safe-area-inset-bottom)); padding:0 0 env(safe-area-inset-bottom) !important; border-radius:0 !important; border:0 !important; border-top:1px solid var(--rp-bar-bd) !important; background:var(--rp-bar-bg) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; box-shadow:none !important; overflow:visible; }
+.rp138 .rp-bar { display:grid !important; grid-template-columns:1.1fr 1fr 1.85fr 1fr 1fr; align-items:stretch; width:100%; height:64px; padding:0 2px; }
+.rp138 .rp-b { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; margin:0; padding:0; border:0 !important; border-radius:0; background:none !important; color:var(--rp-bar-ic); font-family:'Outfit',sans-serif; -webkit-tap-highlight-color:transparent; cursor:pointer; min-width:0; }
+.rp138 .rp-ic, .rp138 .rp-ic svg { display:block; width:23px; height:23px; }
+.rp138 .rp-ck { fill:var(--rp-bar-bg); }
+.rp138 .rp-lb { font-size:9px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; line-height:1.1; text-align:center; white-space:nowrap; }
+.rp138 .rp-b.rp-on { color:var(--rp-bar-on); background:none !important; }
+.rp138 .rp-b.rp-on::before { content:""; position:absolute; top:0; left:50%; width:28px; margin-left:-14px; height:3px; border-radius:0 0 3px 3px; background:var(--rp-bar-on); }
+.rp138 .rp-y, .rp138 .rp-o { position:absolute; top:6px; min-width:16px; height:16px; padding:0 4px; box-sizing:border-box; border-radius:8px; font-size:10px; font-weight:800; font-style:normal; text-decoration:none; display:flex; align-items:center; justify-content:center; line-height:1; font-variant-numeric:tabular-nums; box-shadow:0 0 0 2px var(--rp-bar-bg); }
+.rp138 .rp-y { right:calc(50% + 6px); background:var(--rp-yel); color:var(--rp-yel-ink); }
+.rp138 .rp-o { left:calc(50% + 6px); background:var(--rp-or); color:var(--rp-or-ink); }
+.rp138 .nav-btn-add { align-self:center; justify-self:stretch; display:flex !important; flex-direction:row !important; align-items:center; justify-content:center; gap:5px; height:44px; margin:0 3px !important; padding:0 !important; border:0 !important; border-radius:15px; background:var(--rp-or) !important; box-shadow:none !important; color:var(--rp-or-ink); -webkit-tap-highlight-color:transparent; }
+.rp138 .nav-btn-add .nav-add-shape { width:20px !important; height:20px !important; min-width:0 !important; flex:none !important; margin:0; border-radius:0; background:none !important; border:0 !important; box-shadow:none !important; display:flex; align-items:center; justify-content:center; }
+.rp138 .nav-btn-add .nav-add-shape svg { width:20px !important; height:20px !important; }
+.rp138 .nav-btn-add .nav-add-shape svg path { stroke:var(--rp-or-ink) !important; stroke-width:3 !important; }
+.rp138 .nav-btn-add .nav-label { position:static !important; transform:none !important; font-size:13px; font-weight:800; letter-spacing:0; text-transform:none; color:var(--rp-or-ink) !important; }
+body.rp138on #compactBody { padding-bottom:calc(92px + env(safe-area-inset-bottom)) !important; }
+
+/* ── pagina Rapida ── */
+body.rp138on .week-progress-bar, body.rp138on .section-divider, body.rp138on #todayBanner { display:none !important; }
+body.rp138on #mailBtn { display:none !important; }
+body.rp138on #filterPanel { background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:6px 14px 0 !important; border-radius:0 !important; }
+body.rp138on #filterPanel .filter-panel-header { display:none !important; }
+body.rp138on #filterPanel .filter-search-row { display:flex !important; align-items:center; gap:8px; height:40px; padding:0 6px 0 0 !important; margin:0 0 6px !important; border-radius:13px !important; background:var(--rp-card) !important; border:1px solid var(--rp-card-bd) !important; }
+body.rp138on #filterPanel .filter-search-row .filter-search-input { flex:1; min-width:0; background:none !important; border:0 !important; box-shadow:none !important; outline:0; font-size:14px; padding:0 0 0 34px !important; height:100%; color:var(--text); }
+body.rp138on #filterPanel .filter-search-row .clear-search { position:static !important; flex:none; padding:4px 6px !important; }
+body.rp138on #filterPanel .filter-search-icon { opacity:.65; font-size:14px; }
+body.rp138on #filterPanel.collapsed .filter-client-row, body.rp138on #filterPanel.collapsed .filter-panel-row, body.rp138on #filterPanel.collapsed select, body.rp138on #filterPanel.collapsed .toolbar-btn-week { display:none !important; }
+.rp-fbtn { display:none; }
+body.rp138on .rp-fbtn { display:inline-flex; align-items:center; gap:6px; flex:none; height:28px; padding:0 11px; border-radius:9px; border:1px solid var(--rp-card-bd); background:rgba(var(--veil-rgb),.06); color:var(--text-soft); font-family:'Outfit',sans-serif; font-size:12.5px; font-weight:700; cursor:pointer; }
+body.rp138on #filterPanel:not(.collapsed) .rp-fbtn { background:rgba(var(--ac-blue-rgb),.16); color:var(--ac-blue); border-color:rgba(var(--ac-blue-rgb),.4); }
+.rp-root { padding:0 14px 118px; font-family:'Outfit','Inter',sans-serif; font-variant-numeric:tabular-nums; }
+.rp-empty { text-align:center; padding:30px 10px; color:var(--text-dim); font-size:14px; }
+.rp-dh { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 2px 9px; }
+.rp-dh b { min-width:0; font-size:15.5px; font-weight:800; color:var(--text-soft); letter-spacing:.01em; }
+.rp-dh span { flex:none; white-space:nowrap; font-size:11px; font-weight:800; letter-spacing:.05em; padding:4px 10px; border-radius:11px; background:rgba(var(--ac-violet-rgb),.16); color:var(--ac-violet); }
+
+/* ── barra dei giorni: piccola, un colore per ogni giorno ── */
+.rp-st { display:grid; grid-template-columns:repeat(var(--n,5),1fr); gap:5px; margin:12px 0 10px; }
+.rp-dt { position:relative; appearance:none; -webkit-appearance:none; border:0; padding:0; height:50px; border-radius:13px; text-align:center; font-family:'Inter','Outfit',sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent; min-width:0;
+         background:color-mix(in srgb, var(--c) 14%, var(--rp-tile)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c) 38%, transparent);
+         display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+.rp-dw { display:block; font-family:inherit; font-size:9.5px; font-weight:800; letter-spacing:.1em; line-height:1; color:var(--c); }
+.rp-dn { display:block; font-family:inherit; font-size:18px; font-weight:800; line-height:1; color:var(--rp-num); }
+.rp-dc { position:absolute; top:-9px; right:-4px; min-width:22px; height:22px; line-height:22px; padding:0 5px; box-sizing:border-box; border-radius:11px; font-size:13.5px; font-weight:800; color:var(--cx); background:var(--c); }
+.rp-dt.z .rp-dn { opacity:.45; }
+.rp-st.many { gap:4px; }
+.rp-st.many .rp-dw { font-size:8.5px; letter-spacing:.03em; }
+.rp-st.many .rp-dn { font-size:16px; }
+.rp-st.many .rp-dc { min-width:17px; height:17px; line-height:17px; padding:0 3px; font-size:10.5px; border-radius:9px; top:-8px; right:-3px; }
+.rp-dt.on { background:var(--c); box-shadow:none; }
+.rp-dt.on .rp-dw, .rp-dt.on .rp-dn { color:var(--cx); }
+.rp-dt.on .rp-dc { color:var(--c); background:var(--cx); }
+
+/* ── elementi comuni della scheda ── */
+body:not(.desktop-view-active) .rp-w { position:relative; margin:0 0 8px !important; border-radius:15px !important; overflow:hidden; }
+body:not(.desktop-view-active) .rp-w .swipe-delete-bg { position:absolute; inset:0; border-radius:15px !important; background:linear-gradient(90deg,#dc2626,#ef4444); display:flex; align-items:center; padding-left:18px; font-size:13px; font-weight:800; color:#fff; }
+body:not(.desktop-view-active) .swipe-row.rp-c { display:block !important; position:relative; padding:0 !important; gap:0 !important; border-radius:15px !important; border:1px solid var(--rp-card-bd) !important; background:var(--rp-card) !important; box-shadow:none !important; overflow:hidden; z-index:1; cursor:pointer; }
+body:not(.desktop-view-active) .swipe-row.rp-c::before { display:none !important; }
+.rp-tk { display:inline-flex; align-items:stretch; flex:none; height:24px; border-radius:7px; overflow:hidden; background:var(--tb); color:var(--tc); box-shadow:inset 0 0 0 1.5px var(--tbd, transparent); }
+.rp-tk i { display:flex; align-items:center; justify-content:center; width:24px; flex:none; background:rgba(0,0,0,.2); }
+.rp-tk.o i { background:color-mix(in srgb, var(--tc) 24%, transparent); }
+.rp-tk i svg { width:14px; height:14px; }
+.rp-tk b { display:flex; align-items:center; padding:0 9px 0 7px; font-family:'Outfit',sans-serif; font-weight:800; font-size:12px; letter-spacing:.06em; white-space:nowrap; text-transform:uppercase; }
+.rp-pr { display:inline-flex; align-items:center; gap:5px; flex:0 1 auto; min-width:0; height:24px; padding:0 8px 0 7px; border-radius:7px; background:var(--rp-chip); box-shadow:inset 0 0 0 1px var(--rp-chip-bd); font-size:11.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:var(--rp-num); white-space:nowrap; overflow:hidden; }
+.rp-pr svg { flex:none; width:13px; height:13px; color:var(--rp-prod-ic); }
+.rp-pr span { overflow:hidden; text-overflow:ellipsis; }
+.rp-end { display:flex; align-items:center; gap:5px; flex:none; }
+.rp-pt { display:inline-flex; align-items:center; height:24px; gap:6px; padding-right:8px; font-family:'Inter','Outfit',sans-serif; font-weight:800; font-size:12px; letter-spacing:.04em; border:0; border-radius:7px; overflow:hidden; background:#5a5448; color:#efe9db; }
+.rp-pt i { align-self:stretch; display:flex; align-items:center; justify-content:center; width:20px; background:#433e35; color:#cfc7b3; }
+.rp-pt i svg { width:13px; height:13px; }
+html[data-theme="light"] .rp-pt { background:#dcd5c5; color:#2e2a22; }
+html[data-theme="light"] .rp-pt i { background:#bcb39d; color:#2e2a22; }
+.v-cf { display:block; }
+.rp-cf { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; height:30px; margin:0; border:0; padding:0 12px; font-family:'Inter','Outfit',sans-serif; font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; cursor:pointer; -webkit-tap-highlight-color:transparent; background:#222428; color:var(--rp-yel); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+html[data-theme="light"] .rp-cf { background:#ebe8e1; color:#7a5700; box-shadow:inset 0 1px 0 rgba(0,0,0,.08); }
+.rp-dp { flex:none; width:26px; height:24px; border-radius:7px; border:1px solid var(--rp-card-bd); background:rgba(var(--veil-rgb),.05); color:var(--text-dim); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }
+.rp-dp svg { width:13px; height:13px; }
+
+/* ── scheda: fascia con i luoghi in evidenza (colori del fornitore e del cliente), riga trasportatore/prodotto ── */
+.v-hd { position:relative; display:grid; grid-template-columns:1fr 1fr; height:56px; }
+.v-hs, .v-hc { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:3px; }
+.v-hs { padding:0 18px 0 14px; background:linear-gradient(90deg, var(--sh), var(--sl)); color:var(--sx); }
+.v-hc { padding:0 14px 0 18px; align-items:flex-end; text-align:right; background:linear-gradient(90deg, var(--kh), var(--kl)); color:var(--kx); }
+.v-hd b { display:block; max-width:100%; font-size:15px; font-weight:800; letter-spacing:.015em; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase; }
+.v-hd small { display:block; max-width:100%; font-size:10px; font-weight:800; letter-spacing:.09em; line-height:1; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.78; }
+.v-hs.s1 b, .v-hc.s1 b { font-size:14px; }
+.v-hs.s2 b, .v-hc.s2 b { font-size:12.5px; letter-spacing:0; }
+.v-ch { position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:#1f2125; color:#e6e2d8; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.28); }
+html[data-theme="light"] .v-ch { background:#34363b; color:#f1eee6; }
+.v-ch svg { width:14px; height:14px; stroke-width:3; }
+.v-ft { display:flex; align-items:center; gap:6px; height:40px; padding:0 10px 0 11px; }
+.f-l, .f-r { flex:1 1 0; min-width:max-content; display:flex; align-items:center; }
+.f-r { justify-content:flex-end; }
+.f-c { flex:0 1 auto; min-width:0; display:flex; justify-content:center; }
+
+/* fogli «Altro» e «Conferma e Mail» */
+#mobSheetBox .rp-sh-t { font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--text-dim); margin:0 0 10px; }
+#mobSheetBox .rp-sh-g { font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--text-muted); margin:14px 2px 6px; }
+#mobSheetBox .rp-mi { display:flex; align-items:center; gap:12px; width:100%; padding:12px 12px; margin:0 0 6px; border-radius:13px; border:1px solid var(--border); background:rgba(var(--veil-rgb),.04); color:var(--text); font-family:'Outfit',sans-serif; font-size:15px; font-weight:700; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+#mobSheetBox .rp-mi svg { flex:none; width:20px; height:20px; color:var(--text-dim); }
+#mobSheetBox .rp-mi small { display:block; font-size:11.5px; font-weight:600; color:var(--text-dim); margin-top:1px; }
+#mobSheetBox .rp-mi.big { background:rgba(var(--success-rgb),.12); border-color:rgba(var(--success-rgb),.4); color:var(--success); }
+#mobSheetBox .rp-mi.big svg { color:var(--success); }
+#mobSheetBox .rp-mi[disabled] { opacity:.45; }
+#mobSheetBox .rp-seg { display:flex; gap:8px; margin:0 0 6px; }
+#mobSheetBox .rp-seg button { flex:1; padding:12px 0; border-radius:13px; border:1px solid var(--border); background:rgba(var(--veil-rgb),.04); color:var(--text-soft); font-family:'Outfit',sans-serif; font-size:14px; font-weight:700; cursor:pointer; }
+#mobSheetBox .rp-seg button.on { border-color:var(--rp-or); color:var(--rp-or-tx); background:rgba(var(--accent-rgb),.12); }
+#mobSheetBox .rp-row { display:flex; align-items:center; gap:10px; padding:9px 11px; margin:0 0 5px; border-radius:11px; background:rgba(var(--veil-rgb),.04); font-size:13px; color:var(--text); cursor:pointer; }
+#mobSheetBox .rp-row em { font-style:normal; font-weight:800; font-size:11px; color:var(--warning); flex:none; }
+#mobSheetBox .rp-row span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#mobSheetBox .rp-row i { font-style:normal; font-weight:800; color:var(--success); flex:none; }
+#mobSheetBox.rp-sb { max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+
+#mobSheetBox .rp-mi.rp-dg { color:var(--ac-red); border-color:rgba(var(--ac-red-rgb),.35); }
+#mobSheetBox .rp-mi.rp-dg svg { color:var(--ac-red); }
+body.rp138on #phTools { display:none !important; }
+
+
+@media (max-width:340px) { .rp138 .nav-btn-add { gap:3px; margin:0 1px !important; } .rp138 .nav-btn-add .nav-label { font-size:12px; } }
+@media (max-width:350px) { .v-hs.s1 b, .v-hc.s1 b { font-size:11.5px; letter-spacing:0; } .v-hs.s2 b, .v-hc.s2 b { font-size:11px; } .rp-dc { min-width:18px; height:18px; line-height:18px; padding:0 4px; font-size:11.5px; border-radius:9px; top:-8px; right:-3px; } }
+
+.rp-cf i { display:inline-flex; } .rp-cf i svg { width:14px; height:14px; } .rp-cf b, .rp-cf em { display:block; line-height:1; } .rp-cf b { font-weight:800; } .rp-cf em { font-style:normal; font-weight:700; font-size:11px; letter-spacing:.03em; text-transform:none; opacity:.8; }
+</style>
 </head>
 <body>
 
@@ -6322,7 +6458,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
     </div>
     <div class="top-bar">
         <div class="top-bar-left">
-            <div class="top-bar-truck"><img src="logo.png" class="top-bar-logo-img" alt="Pro Trasporti"></div>
+            <div class="top-bar-truck"><img src="logo.png" class="top-bar-logo-img" alt="Pro Trasporti" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232a2c31%22%2F%3E%3Cpath%20d%3D%22M12%2022h24v20H12zM36%2028h9l7%207v7H36z%22%20fill%3D%22none%22%20stroke%3D%22%23ee7447%22%20stroke-width%3D%223.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2245%22%20r%3D%224%22%20fill%3D%22%23ee7447%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2245%22%20r%3D%224%22%20fill%3D%22%23ee7447%22%2F%3E%3C%2Fsvg%3E'"></div>
             <div class="top-bar-titles">
                 <div class="logo">
                     <div style="line-height:1; margin-bottom:2px;">
@@ -6403,6 +6539,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
                     placeholder="Cerca trasportatore, data, luogo..."
                     oninput="handleSearch()">
                 <button class="clear-search" id="clearSearch" onclick="clearSearch()">✕</button>
+                <button type="button" class="rp-fbtn" onclick="toggleFilterPanel()" title="Altri filtri">Filtri</button>
             </div>
 
             <div class="filter-search-row filter-client-row" id="srchRowM">
@@ -14709,7 +14846,7 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
         }
 
         // v89 — "Invia ▾": i viaggi trovati dalla ricerca (settimana mostrata) → testo (formato v87) → mail già scritta / solo copia / per tratta
-        var APP_VERSION = 'v137';
+        var APP_VERSION = 'v139';
         var _srchSendOpen;
         // v124 — interruttore «viaggi da confermare»: 0 = nella mail (come sempre) · 1 = lasciati fuori. Vale per «Invia ▾» e per «Mail della settimana».
         function _mailSkipW() { return _srchLs('mailSkipW', '') === '1'; }
@@ -22352,61 +22489,369 @@ html:not([data-theme="light"]) .tb-day { color:var(--ddk); }
 
     <button class="fab-add" id="fabAdd" onclick="toggleAddForm()" title="Aggiungi viaggio">+</button>
 
-    <div class="mobile-bottom-nav">
-        <div class="view-toggle">
-            <!-- Oggi -->
-            <button class="view-btn" onclick="switchView('oggi', this)" title="Viaggi di oggi">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="17" rx="2.5"/>
-                    <line x1="3" y1="9" x2="21" y2="9"/>
-                    <line x1="8" y1="2" x2="8" y2="6"/>
-                    <line x1="16" y1="2" x2="16" y2="6"/>
-                    <circle cx="12" cy="15" r="2.5" fill="currentColor" stroke="none"/>
-                </svg>
-                <span class="nav-label">Oggi</span>
+    <div class="mobile-bottom-nav rp138" id="rpBar">
+        <div class="view-toggle rp-bar">
+            <button type="button" class="rp-b rp-mc" id="rpBtnConf" onclick="rpConfOpen()" title="Conferma i viaggi e manda le mail">
+                <span class="rp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="15" height="12" rx="2.5"/><path d="M3.5 7.5 10.5 12.5l7-5"/><circle cx="18" cy="17" r="4.6" class="rp-ck"/><path d="M15.8 17l1.6 1.6 2.8-3.2"/></svg></span>
+                <span class="rp-lb">Conferma<br>e Mail</span>
+                <u class="rp-y" id="rpBy" style="display:none">0</u><u class="rp-o" id="rpBo" style="display:none">0</u>
             </button>
-            <!-- Trasportatore -->
-            <button class="view-btn" onclick="switchView('medium', this)" title="Vista per trasportatore">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                    <line x1="9" y1="6" x2="20" y2="6"/>
-                    <line x1="9" y1="12" x2="20" y2="12"/>
-                    <line x1="9" y1="18" x2="20" y2="18"/>
-                    <rect x="3" y="4.5" width="3" height="3" rx="0.8" fill="currentColor" stroke="none"/>
-                    <rect x="3" y="10.5" width="3" height="3" rx="0.8" fill="currentColor" stroke="none"/>
-                    <rect x="3" y="16.5" width="3" height="3" rx="0.8" fill="currentColor" stroke="none"/>
-                </svg>
-                <span class="nav-label">Trasp.</span>
+            <button type="button" class="rp-b" id="rpBtnDb" onclick="rpDbOpen()" title="Database: cerca nei viaggi e statistiche">
+                <span class="rp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span>
+                <span class="rp-lb">Database</span>
             </button>
-            <!-- + AGGIUNGI centrale, elevato -->
             <button class="nav-btn-add" id="navBtnAdd" onclick="toggleAddForm()" title="Aggiungi viaggio">
                 <div class="nav-add-shape">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <line x1="12" y1="5" x2="12" y2="19" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="5" y1="12" x2="19" y2="12" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
                 </div>
                 <span class="nav-label">Aggiungi</span>
             </button>
-            <!-- Compact -->
-            <button class="view-btn active" onclick="switchView('compact', this)" title="Vista compatta">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                    <rect x="3" y="3.5" width="18" height="5" rx="2"/>
-                    <rect x="3" y="10.5" width="18" height="5" rx="2"/>
-                    <rect x="3" y="17.5" width="18" height="3" rx="1.5"/>
-                </svg>
-                <span class="nav-label">Rapida</span>
+            <button type="button" class="rp-b rp-on" id="rpBtnRap" onclick="switchView('compact', this)" title="Rapida: i viaggi della settimana">
+                <span class="rp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="5" rx="2"/><rect x="3" y="10.5" width="18" height="5" rx="2"/><rect x="3" y="17.5" width="18" height="3" rx="1.5"/></svg></span>
+                <span class="rp-lb">Rapida</span>
             </button>
-            <!-- PC -->
-            <button class="view-btn" onclick="switchView('desktop', this)" title="Vista PC">
-                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="3" width="20" height="13" rx="2"/>
-                    <line x1="8" y1="21" x2="16" y2="21"/>
-                    <line x1="12" y1="16" x2="12" y2="21"/>
-                </svg>
-                <span class="nav-label">PC</span>
+            <button type="button" class="rp-b" id="rpBtnMore" onclick="rpMoreOpen()" title="Altre viste e strumenti">
+                <span class="rp-ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></span>
+                <span class="rp-lb">Altro</span>
             </button>
         </div>
     </div>
+
+<script id="v139js">
+var _RP_INK = '#0b1b33';
+/* ═══ v138 — telefono: nuova Rapida (barra del giorno + schede) e barra in basso con «Altro». ES5. ═══ */
+var _rpDay = null;
+var _RP_KEY = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+var _RP_SH = ['DOM', 'LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB'];
+var _RP_FULL = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+var _RP_MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+var _RP_DK = { lun: '#8fb4f7', mar: '#4fd3a6', mer: '#b8a4f7', gio: '#f2bb59', ven: '#f08fbc', sab: '#8fd1e0', dom: '#e9a28f' };
+var _RP_LT = { lun: '#2f63c9', mar: '#0f8a64', mer: '#6a47c2', gio: '#a8730a', ven: '#bd2f6d', sab: '#0f7f98', dom: '#b4503c' };
+var _RP_I = {
+    truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v9H2z"/><path d="M13 9h4.5L21 12.5V15h-8z"/><circle cx="6.5" cy="17" r="1.8" fill="currentColor" stroke="none"/><circle cx="17" cy="17" r="1.8" fill="currentColor" stroke="none"/></svg>',
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+    pc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="13" rx="2"/><path d="M8 21h8M12 16v5"/></svg>',
+    next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4M10 15h5M13 12.5 15.5 15 13 17.5"/></svg>',
+    today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="15" r="2.3" fill="currentColor" stroke="none"/></svg>',
+    list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
+    print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/></svg>',
+    week: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>',
+    arch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10h14V9M10 13h4"/></svg>',
+    names: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-10.5a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>',
+    bak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5 4 4 0 0 1 17.5 18z"/></svg>',
+    upd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>',
+    dup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M5 15V6.4A1.4 1.4 0 0 1 6.4 5H15"/></svg>',
+    chev2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 6 6-6 6M13 6l6 6-6 6"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+};
+function _rpLight() { try { return _isLightTheme(); } catch (e) { return document.documentElement.getAttribute('data-theme') === 'light'; } }
+function _rpHasFilters() {
+    try { return !!(searchQuery || (_srchTypedQ || '').trim() || filterState.today || filterState.date || filterState.transporter || filterState.partenza || filterState.arrivo || filterState.giorno); } catch (e) { return false; }
+}
+// ── colori: la tinta del codice è quella del resto dell'app, resa piena e opaca (niente lucido) ──
+function _rpRgb(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
+function _rpHex(r, g, b) { function t(x) { x = Math.max(0, Math.min(255, Math.round(x))); return (x < 16 ? '0' : '') + x.toString(16); } return '#' + t(r) + t(g) + t(b); }
+function _rpToHsl(hex) {
+    var c = _rpRgb(hex), r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), h = 0, s = 0, l = (mx + mn) / 2, d = mx - mn;
+    if (d > 0) { s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); if (mx === r) h = (g - b) / d + (g < b ? 6 : 0); else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; }
+    return { h: h, s: s, l: l };
+}
+function _rpFromHsl(h, s, l) {
+    function f(n) { var k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1))); }
+    return _rpHex(f(0) * 255, f(8) * 255, f(4) * 255);
+}
+function _rpLum(hex) { var c = _rpRgb(hex).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+function _rpContrast(a, b) { var x = _rpLum(a), y = _rpLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+// Colori di fornitori e clienti: gli STESSI del PC (classi vc0…vc11 date da _vvCls, tinte lette dal CSS del PC) = «filo sfumato»
+var _rpPcCache = {};
+function _rpPcRaw(n) {
+    var key = (_rpLight() ? 'l' : 'd') + n;
+    if (_rpPcCache[key]) return _rpPcCache[key];
+    var o = { b1: '#9aa0aa', b2: '#8a909a' };
+    try {
+        var d = document.createElement('div');
+        d.className = 'pc-loc vv vc' + n; d.style.cssText = 'position:absolute;left:-99px;top:0;visibility:hidden';
+        document.body.appendChild(d);
+        var cs = getComputedStyle(d), v;
+        v = cs.getPropertyValue('--k4-b1').trim(); if (v) o.b1 = v;
+        v = cs.getPropertyValue('--k4-b2').trim(); if (v) o.b2 = v;
+        document.body.removeChild(d);
+    } catch (e) {}
+    _rpPcCache[key] = o;
+    return o;
+}
+function _rpFit(col, bg, min) {      // porta un colore a un contrasto leggibile sullo sfondo
+    var hsl, i, c = col;
+    try {
+        if (_rpContrast(c, bg) >= min) return c;
+        hsl = _rpToHsl(c);
+        var dark = _rpLum(bg) > 0.4;
+        for (i = 0; i < 40 && _rpContrast(c, bg) < min; i++) { hsl.l += dark ? -0.02 : 0.02; if (hsl.l < 0 || hsl.l > 1) break; c = _rpFromHsl(hsl.h, hsl.s, hsl.l); }
+    } catch (e) {}
+    return c;
+}
+function _rpPc(code) {
+    var light = _rpLight(), n = -1, m, cl = '', bg = light ? '#faf8f4' : '#2b2d32', hi, lo, ln, tx;
+    if (code) { try { cl = _vvCls(code); } catch (e) {} m = /vc(\d+)/.exec(cl || ''); if (m) n = +m[1]; }
+    if (n >= 0) {
+        var o = _rpPcRaw(n); hi = o.b1; lo = o.b2;
+        tx = _rpFit(light ? _mixHex(lo, '#000000', 0.25) : hi, bg, 4.5); ln = _rpFit(light ? lo : hi, bg, 3);
+    } else {
+        var dot = '#8f95a1';
+        try { if (code) dot = _codePal(code).bd; } catch (e2) {}
+        hi = light ? '#d4d1c7' : '#b7b5a9'; lo = light ? '#c2bfb4' : '#a29f96';
+        tx = light ? '#4a4a44' : '#c9c8be'; ln = _rpFit(dot, bg, 3);
+    }
+    var ink = _RP_INK;
+    if (_rpContrast(ink, lo) < 4.5) ink = '#fbf8f0';
+    return { hi: hi, lo: lo, ink: ink, sn: tx, sb: ln };
+}
+function _rpDayCol(key) {
+    var d = { lun: '#5b9bf5', mar: '#2fcf9c', mer: '#a78bfa', gio: '#f5b73b', ven: '#f472b6', sab: '#38bdf8', dom: '#fb7185' };
+    var l = { lun: '#2f63c9', mar: '#0f8a64', mer: '#6a47c2', gio: '#a8730a', ven: '#bd2f6d', sab: '#0f7f98', dom: '#b4503c' };
+    return _rpLight() ? l[key] : d[key];
+}
+function _rpDates() {
+    var ref = '', i, mon, d, iso, out = [], seen = {}, extra = [];
+    for (i = 0; i < trips.length; i++) { if (trips[i].data) { ref = trips[i].data; break; } }
+    mon = getMonday(ref ? new Date(ref + 'T12:00:00') : new Date());
+    for (i = 0; i < 5; i++) { d = new Date(mon); d.setDate(d.getDate() + i); iso = _isoDate(d); out.push(iso); seen[iso] = 1; }
+    for (i = 0; i < trips.length; i++) { iso = trips[i].data || ''; if (!seen[iso]) { seen[iso] = 1; extra.push(iso); } }
+    extra.sort(function (x, y) { return x === y ? 0 : (x === '' ? 1 : (y === '' ? -1 : (x < y ? -1 : 1))); });
+    return out.concat(extra);
+}
+function _rpDateParts(iso) {
+    if (!iso) return null;
+    var d = new Date(iso + 'T12:00:00');
+    return isNaN(d.getTime()) ? null : d;
+}
+function _rpDayTitle(iso) {
+    var d = _rpDateParts(iso);
+    return d ? _RP_FULL[d.getDay()] + ' ' + d.getDate() + ' ' + _RP_MESI[d.getMonth()] : 'Senza data';
+}
+function rpPickDay(iso) { _rpDay = iso; renderCompactView(); }
+
+function _rpEnd(t, idx, withPlate) {
+    var ddt = String(t.ddt || '').trim();
+    return '<span class="rp-end">'
+        + '<button type="button" class="rp-dp" onclick="mobileDup(' + idx + ', event)" title="Duplica su altri giorni">' + _RP_I.dup + '</button>'
+        + (withPlate && ddt ? '<span class="rp-pt" title="DDT"><i>' + _RP_I.truck + '</i><b>' + _escH(ddt) + '</b></span>' : '')
+        + '</span>';
+}
+var _rpTkCache = {};
+function _rpTkSty(cls) {
+    var key = cls + (_rpLight() ? 'l' : 'd');
+    if (_rpTkCache[key]) return _rpTkCache[key];
+    var o = { bg: '#6b7280', c: '#f4f5f6', bd: '', ol: false };
+    try {
+        var w = document.createElement('div'), p = document.createElement('span');
+        w.className = 'desktop-view-active'; w.style.cssText = 'position:absolute;left:-99px;top:0;visibility:hidden';
+        p.className = cls; w.appendChild(p); document.body.appendChild(w);
+        var cs = getComputedStyle(p);
+        o.bg = cs.backgroundColor; o.c = cs.color;
+        if (parseFloat(cs.borderTopWidth) > 0) { o.bd = cs.borderTopColor; o.ol = true; }
+        document.body.removeChild(w);
+    } catch (e) {}
+    _rpTkCache[key] = o;
+    return o;
+}
+function _rpTk(cls, lab) {
+    var o = _rpTkSty(cls);
+    return '<span class="rp-tk' + (o.ol ? ' o' : '') + '" style="--tb:' + o.bg + ';--tc:' + o.c + (o.bd ? ';--tbd:' + o.bd : '') + '"><i>' + _RP_I.truck + '</i><b>' + _escH(lab) + '</b></span>';
+}
+function _rpProd(t) {
+    var prod = String(t.prodotto || '').trim();
+    return prod ? '<span class="rp-pr">' + _RP_I.box + '<span>' + _escH(prod) + '</span></span>' : '';
+}
+function _rpNm(s) { var n = String(s || '').length; return n > 13 ? ' s2' : (n > 10 ? ' s1' : ''); }
+function rpCard(t, idx) {
+    var f = _xpSplit(t.partenza), c = _xpSplit(t.arrivo), tr = String(t.trasportatore || ''), cls = getTransporterColorClass(tr);
+    var lab = tr.replace(/CIRIONI\s*(TRASP\.?)?/gi, 'CIRIONI').trim();
+    var sName = f.code || f.place, kName = c.code || c.place, sPl = f.code ? f.place : '', kPl = c.code ? c.place : '';
+    var s = _rpPc(f.code), k = _rpPc(c.code);
+    var st = '--sh:' + s.hi + ';--sl:' + s.lo + ';--sx:' + s.ink + ';--kh:' + k.hi + ';--kl:' + k.lo + ';--kx:' + k.ink + ';';
+    var sBig = sPl || sName, kBig = kPl || kName, sSm = sPl ? sName : '', kSm = kPl ? kName : '';
+    // fascia: il luogo è il nome grande, il codice sta sotto; in mezzo la doppia freccia (fornitore → cliente)
+    return '<div class="swipe-row-wrap rp-w"><div class="swipe-delete-bg">🗑 Elimina</div>'
+        + '<div class="swipe-row rp-c" data-idx="' + idx + '" onclick="editTrip(' + idx + ')" style="' + st + '">'
+        + '<div class="v-hd"><div class="v-hs' + _rpNm(sBig) + '"><b>' + _escH(sBig) + '</b>' + (sSm ? '<small>' + _escH(sSm) + '</small>' : '') + '</div>'
+        + '<span class="v-ch">' + _RP_I.chev2 + '</span>'
+        + '<div class="v-hc' + _rpNm(kBig) + '"><b>' + _escH(kBig) + '</b>' + (kSm ? '<small>' + _escH(kSm) + '</small>' : '') + '</div></div>'
+        + '<div class="v-ft"><span class="f-l">' + _rpTk(cls, lab) + '</span><span class="f-c">' + _rpProd(t) + '</span><span class="f-r">' + _rpEnd(t, idx, true) + '</span></div>'
+        + (t.daConfermare ? '<div class="v-cf"><button type="button" class="rp-cf" onclick="event.stopPropagation();_compactConfirm(' + idx + ')" title="Tocca per confermare"><i>' + _RP_I.clock + '</i><b>Da confermare</b><em>tocca per confermare</em></button></div>' : '')
+        + '</div></div>';
+}
+
+function rpRender() {
+    var box = document.getElementById('compactBody');
+    if (!box) return;
+    var hasF = _rpHasFilters(), list = hasF ? filteredTrips : trips, h = '', i, n;
+    if (hasF) {
+        var sorted = list.slice().sort(function (a, b) { return (a.data || '') < (b.data || '') ? -1 : ((a.data || '') > (b.data || '') ? 1 : 0); });
+        if (!sorted.length) h = '<div class="rp-empty">🔍 Nessun viaggio trovato</div>';
+        var last = null;
+        for (i = 0; i < sorted.length; i++) {
+            if (sorted[i].data !== last) {
+                last = sorted[i].data;
+                n = 0; for (var j = 0; j < sorted.length; j++) if (sorted[j].data === last) n++;
+                h += '<div class="rp-dh" style="margin-top:' + (i ? '14px' : '10px') + '"><b>' + _escH(_rpDayTitle(last)) + '</b><span>' + n + ' ' + _pv(n) + '</span></div>';
+            }
+            h += rpCard(sorted[i], trips.indexOf(sorted[i]));
+        }
+    } else {
+        var dates = _rpDates(), cnt = {}, today = _isoDate(new Date()), light = _rpLight(), sel = null, tiles = '';
+        for (i = 0; i < trips.length; i++) { var k0 = trips[i].data || ''; cnt[k0] = (cnt[k0] || 0) + 1; }
+        if (_rpDay !== null && dates.indexOf(_rpDay) >= 0) sel = _rpDay;
+        else if (dates.indexOf(today) >= 0) sel = today;
+        else { for (i = 0; i < dates.length; i++) if (cnt[dates[i]]) { sel = dates[i]; break; } if (sel === null) sel = dates[0]; }
+        _rpDay = sel;
+        var cx = light ? '#fbf8f0' : '#0a1633';
+        for (i = 0; i < dates.length; i++) {
+            var dd = _rpDateParts(dates[i]), key = dd ? _RP_KEY[dd.getDay()] : 'dom', cn = cnt[dates[i]] || 0;
+            tiles += '<button type="button" class="rp-dt' + (dates[i] === sel ? ' on' : '') + (cn ? '' : ' z') + '" data-d="' + dates[i] + '" onclick="rpPickDay(this.getAttribute(\'data-d\'))" style="--c:' + _rpDayCol(key) + ';--cx:' + cx + '">'
+                + '<span class="rp-dw">' + (dd ? _RP_SH[dd.getDay()] : 'S.D.') + '</span><span class="rp-dn">' + (dd ? dd.getDate() : '—') + '</span>'
+                + (cn ? '<span class="rp-dc">' + cn + '</span>' : '') + '</button>';
+        }
+        h += '<div class="rp-st' + (dates.length > 5 ? ' many' : '') + '" style="--n:' + dates.length + '">' + tiles + '</div>';
+        var day = []; for (i = 0; i < trips.length; i++) if ((trips[i].data || '') === sel) day.push(trips[i]);
+        h += '<div class="rp-dh"><b>' + _escH(_rpDayTitle(sel)) + '</b><span>' + day.length + ' ' + _pv(day.length) + '</span></div>';
+        if (!day.length) h += '<div class="rp-empty">Nessun viaggio per questo giorno</div>';
+        for (i = 0; i < day.length; i++) h += rpCard(day[i], trips.indexOf(day[i]));
+    }
+    box.innerHTML = '<div class="rp-root">' + h + '</div>';
+    try { rpBadges(); } catch (e) {}
+}
+
+// ── barra in basso ──
+function rpBarSync() {
+    var ph = false, rap = document.getElementById('rpBtnRap');
+    try { ph = _phoneUi(); } catch (e) { ph = (window.innerWidth || 0) < 1000; }
+    document.body.classList.toggle('rp138on', ph && currentView === 'compact');
+    if (rap) rap.classList.toggle('rp-on', currentView === 'compact');
+}
+function rpBadges() {
+    var y = 0, o = 0, i, by = document.getElementById('rpBy'), bo = document.getElementById('rpBo');
+    for (i = 0; i < trips.length; i++) if (trips[i].daConfermare) y++;
+    try { var st = _pcMailProgState(), add = _mwAddCount(); o = (st && st.n > 0) ? st.n : (add && add.n ? add.n : 0); } catch (e) { o = 0; }
+    if (by) { by.textContent = y; by.style.display = y > 0 ? 'flex' : 'none'; }
+    if (bo) { bo.textContent = o; bo.style.display = o > 0 ? 'flex' : 'none'; }
+}
+function rpDbOpen() { try { arcOpen(); } catch (e) { showStatus('Database non disponibile', 'error'); } }
+
+function _rpSheet(html) {
+    var o = _openMobSheet(html), b = document.getElementById('mobSheetBox');
+    if (b) b.className = 'rp-sb';
+    o.addEventListener('click', function (e) { if (e.target === o) _closeMobSheet(); });
+    return o;
+}
+function _rpItem(k, ic, label, sub) {
+    return '<button type="button" class="rp-mi" onclick="rpMoreGo(\'' + k + '\')">' + _RP_I[ic] + '<span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>';
+}
+function rpMoreOpen() {
+    var light = _rpLight(), ver = '';
+    try { ver = APP_VERSION; } catch (e) {}
+    var h = '<div class="rp-sh-t">Altro</div>'
+        + '<div class="rp-sh-g" style="margin-top:2px">Viste</div>'
+        + _rpItem('pc', 'pc', 'Vista PC', 'la tabella completa')
+        + _rpItem('next', 'next', 'Settimana prossima', '')
+        + _rpItem('oggi', 'today', 'Solo oggi', '')
+        + _rpItem('medium', 'list', 'Per trasportatore', '')
+        + '<div class="rp-sh-g">Settimana</div>'
+        + _rpItem('print', 'print', 'Stampa / PDF', '')
+        + _rpItem('xls', 'week', 'Esporta Excel', '')
+        + _rpItem('imp', 'week', 'Importa Excel', '')
+        + _rpItem('newweek', 'week', 'Nuova settimana', 'archivia questa e riparti')
+        + _rpItem('arch', 'arch', 'Settimane archiviate', '')
+        + '<div class="rp-sh-g">Dati</div>'
+        + _rpItem('names', 'names', 'Nomi e luoghi', '')
+        + _rpItem('backup', 'bak', 'Copie di sicurezza', 'rimetti ciò che hai cancellato')
+        + _rpItem('ponte', 'cloud', 'Ponte Drive', 'sincronizzazione con Drive')
+        + _rpItem('drive', 'cloud', 'Salva o scarica da Drive', '')
+        + '<div class="rp-sh-g">App</div>'
+        + '<div class="rp-seg"><button type="button" class="' + (light ? '' : 'on') + '" onclick="rpTheme(\'dark\')">Scuro</button><button type="button" class="' + (light ? 'on' : '') + '" onclick="rpTheme(\'light\')">Chiaro</button></div>'
+        + _rpItem('look', 'names', 'Luminosità e contrasto', 'più chiaro, più scuro, contrasto')
+        + _rpItem('update', 'upd', 'Aggiorna app', ver ? 'versione ' + _escH(ver) + ' · i viaggi restano dove sono' : '')
+        + '<div class="rp-sh-g">Attenzione</div>'
+        + '<button type="button" class="rp-mi rp-dg" onclick="rpMoreGo(\'clear\')">' + _RP_I.trash + '<span>Cancella tutti i viaggi</span></button>';
+    _rpSheet(h);
+}
+function rpTheme(t) { try { setTheme(t); } catch (e) {} rpMoreOpen(); }
+function rpMoreGo(k) {
+    _closeMobSheet();
+    var fn = {
+        pc: function () { switchView('desktop'); },
+        next: function () { switchView('next'); },
+        oggi: function () { switchView('oggi'); },
+        medium: function () { switchView('medium'); },
+        print: function () { printPlanning(); },
+        newweek: function () { showNewWeekModalV2(); },
+        arch: function () { openPcArchive(); },
+        names: function () { openDbClean(); },
+        backup: function () { bkOpen(); },
+        ponte: function () { driveStatusTap(); },
+        drive: function () { drvSheetOpen(); },
+        look: function () { var b = document.getElementById('themeToggleBtn'); toggleThemeMenu({ stopPropagation: function () {}, preventDefault: function () {}, currentTarget: b, target: b }); },
+        update: function () { pcForceUpdate(); },
+        xls: function () { downloadExcel(); },
+        imp: function () { phToggleImport(); },
+        clear: function () { clearData(); }
+    }[k];
+    if (!fn) return;
+    setTimeout(function () { try { fn(); } catch (e) { showStatus('Non riesco ad aprirlo: ' + (e && e.message ? e.message : e), 'error'); } }, 40);
+}
+function rpConfOpen() {
+    var rows = '', y = 0, i, t, d, mail = { n: 0, tot: 0 }, add = { n: 0 };
+    try { mail = _pcMailProgState() || mail; add = _mwAddCount() || add; } catch (e) {}
+    for (i = 0; i < trips.length; i++) {
+        t = trips[i];
+        if (!t.daConfermare) continue;
+        y++;
+        if (y <= 8) {
+            d = _rpDateParts(t.data);
+            rows += '<div class="rp-row" onclick="rpConfOne(' + i + ')"><em>' + (d ? _RP_SH[d.getDay()] + ' ' + d.getDate() : '—') + '</em><span>' + _escH(String(t.trasportatore || '')) + ' · ' + _escH(_xpSplit(t.partenza).place || t.partenza || '') + ' → ' + _escH(_xpSplit(t.arrivo).place || t.arrivo || '') + '</span><i>✓</i></div>';
+        }
+    }
+    var nMail = mail.n > 0 ? mail.n : (add.n || 0);
+    var mailSub = mail.n > 0 ? mail.n + (mail.n === 1 ? ' trasportatore da avvisare' : ' trasportatori da avvisare') : (add.n > 0 ? add.n + ' viaggi nuovi da comunicare' : (mail.tot > 0 ? 'tutte le mail sono partite' : 'nessuna mail da mandare'));
+    var h = '<div class="rp-sh-t">Conferma e Mail</div>'
+        + '<button type="button" class="rp-mi big"' + (y ? '' : ' disabled') + ' onclick="rpConfAll()">' + _RP_I.ok + '<span>' + (y ? 'Conferma tutti (' + y + ')' : 'Niente da confermare') + '<small>' + (y ? 'i viaggi segnati «da confermare»' : 'tutti i viaggi sono confermati') + '</small></span></button>'
+        + (rows ? '<div class="rp-sh-g">Da confermare · tocca per confermarne uno</div>' + rows + (y > 8 ? '<div class="rp-sh-g">… e altri ' + (y - 8) + '</div>' : '') : '')
+        + '<div class="rp-sh-g">Mail</div>'
+        + '<button type="button" class="rp-mi" onclick="rpMailGo()">' + _RP_I.mail + '<span>Mail ai trasportatori<small>' + mailSub + '</small></span></button>';
+    _rpSheet(h);
+}
+function rpConfAll() { _closeMobSheet(); _confirmAllCompact(); setTimeout(rpBadges, 60); }
+function rpConfOne(i) { _compactConfirm(i); setTimeout(function () { rpConfOpen(); rpBadges(); }, 460); }
+function rpMailGo() { _closeMobSheet(); setTimeout(function () { try { pcMailBtnClick(); } catch (e) { showStatus('Mail non disponibile', 'error'); } }, 40); }
+
+// ── collegamenti con il resto dell'app ──
+(function () {
+    var _rcv = renderCompactView, _sv = switchView;
+    renderCompactView = function () {
+        var ph = false;
+        try { ph = _phoneUi(); } catch (e) {}
+        if (ph) { try { rpRender(); return; } catch (e2) { try { console.error('v138 rpRender', e2); } catch (e3) {} } }
+        return _rcv.apply(this, arguments);
+    };
+    switchView = function () {
+        var r = _sv.apply(this, arguments);
+        try { rpBarSync(); rpBadges(); } catch (e) {}
+        return r;
+    };
+    try {
+        var mq = window.matchMedia('(max-width: 999px)'), f = function () { try { rpBarSync(); } catch (e) {} };
+        if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f);
+    } catch (e4) {}
+    setInterval(function () { try { rpBadges(); } catch (e) {} }, 3000);
+    setTimeout(function () { try { rpBarSync(); rpBadges(); if (currentView === 'compact') renderCompactView(); } catch (e) {} }, 400);
+})();
+</script>
 
     <!-- ═══════════════════════════════════════════════════════════════
          MODAL MULTI-TRATTA
